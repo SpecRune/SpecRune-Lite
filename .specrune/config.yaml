@@ -1,0 +1,41 @@
+# SpecRune project configuration
+#
+# Everything here is optional. With no file at all, a single-repo layout
+# (`.specrune/spec/<layer>/`) and the defaults below apply.
+#
+# There is no daemon and no CLI reading this file: the skills read `packages:`
+# by eye, and `.agents/skills/specrune-update-spec/scripts/spec-check.mjs`
+# reads `spec_check:`. An unknown key is ignored, so this file is safe to
+# prune.
+
+#-------------------------------------------------------------------------------
+# Monorepo packages
+#-------------------------------------------------------------------------------
+#
+# Declare packages to scope specs per package. Omit the whole block for a
+# single-repo project — spec files then live directly under
+# `.specrune/spec/<layer>/` and no package name appears anywhere.
+#
+# packages:
+#   api:
+#     path: services/api
+#   web:
+#     path: apps/web
+#
+# Which package new tasks belong to by default.
+# default_package: api
+
+#-------------------------------------------------------------------------------
+# Spec check
+#-------------------------------------------------------------------------------
+#
+# `.agents/skills/specrune-update-spec/scripts/spec-check.mjs` reports and never rewrites. Exit code is 1 when there
+# is an error-severity finding, 0 otherwise; warnings never fail a run.
+#
+# spec_check:
+#   # Share of a spec file that may be struck-through history before it is
+#   # reported as retired-budget. Judgement: a file that is mostly tombstone
+#   # is no longer read, it is skipped.
+#   retired_budget_percent: 10
+#   # Extra path prefixes to keep out of the gate, relative to the repo root.
+#   exclude: [docs/legacy]

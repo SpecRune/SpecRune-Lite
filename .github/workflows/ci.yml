@@ -1,0 +1,48 @@
+# 仓库门禁：PR、推到 main、以及手动触发都跑同一条链。
+#
+# 为什么只有一条：产品是 `.agents/skills/` 里的 markdown 与两个零依赖 Node 脚本，
+# 没有编译产物、没有发布物。唯一会红的只有「技能说了做不到的事」和「规格引用了
+# 不存在的东西」——两件都在这一个脚本里。
+#
+# 清单只在 `Taskfile.yml` 的 `check` 任务里写一次，这里调 `task check`；复制清单
+# 正是过去「本地绿、CI 红」的成因。
+#
+# fork PR 需要维护者点一次 approve 才执行 CI，所以 CI 只是第二次确认，
+# 本地仍要先跑 `task check`。
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 同一 PR 的连续 push 取消前一次运行；不同 PR 不互撞。
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          # 仓库没有 package.json，也没有 lockfile；开缓存只会警告。
+          package-manager-cache: false
+
+      # 脚本必须能在不装任何东西的 Node 上跑——这也是分发出去的那份脚本的前提。
+      - name: 仓库门禁（task check）
+        shell: bash
+        run: |
+          if command -v task >/dev/null 2>&1; then
+            task check
+          else
+            node scripts/check-repo.mjs
+          fi

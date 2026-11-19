@@ -1,0 +1,30 @@
+# SpecRune Lite 仓库任务（go-task / task）。
+#
+# 这里只有一件事值得跑：仓库门禁。产品是 `.agents/skills/` 里的 markdown 与两个
+# 零依赖 Node 脚本，没有编译、没有交叉编译、没有 npm 发布——所以没有 build /
+# release / lint 任务。真正的闸门在 `scripts/check-repo.mjs` 里，task 只是入口。
+version: '3'
+
+tasks:
+  default:
+    desc: 跑仓库门禁（= check）
+    cmds:
+      - task: check
+
+  check:
+    desc: 仓库门禁：技能 frontmatter / 技能内链接 / 无残留 CLI 命令 / 规格引用
+    # 这一个命令就是 CI 唯一跑的东西。清单只写在这里，ci.yml 调本任务，
+    # 复制清单正是过去「本地绿、CI 红」的成因。
+    cmds:
+      - node scripts/check-repo.mjs
+
+  spec:
+    desc: 只看规格树：悬空引用、未收录文件、重复锚点、退役块占比
+    # check-repo.mjs 内部也跑这一步；单独一条是给人看的逐条清单。
+    cmds:
+      - node .agents/skills/specrune-update-spec/scripts/spec-check.mjs --verbose
+
+  spec:json:
+    desc: 规格树的机器可读报告
+    cmds:
+      - node .agents/skills/specrune-update-spec/scripts/spec-check.mjs --json

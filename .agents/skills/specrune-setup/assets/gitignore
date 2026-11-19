@@ -1,0 +1,18 @@
+# Machine-local and personal state. Not for sharing.
+
+# Per-developer identity — read from the main checkout in linked worktrees.
+.developer
+
+# The bound task: one checkout, one session, one task.
+.active-task
+
+# Agent runtime files.
+.agents/
+.agent-log
+.session-id
+.plan-log
+
+# Atomic-write temp files.
+*.tmp
+*.new
+.backup-*

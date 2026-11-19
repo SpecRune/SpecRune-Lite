@@ -1,0 +1,455 @@
+# Development Workflow
+
+How development runs in this repository. `AGENTS.md` tells an agent to read it
+when starting non-trivial work; `specrune-next` sends the agent to the step.
+
+Nothing parses this file. There is no daemon, hook or CLI behind it: the prose
+below is the whole mechanism, and the state it talks about is a handful of files
+under `.specrune/`. Rewrite the prose freely — but keep the file shapes in
+"The data layer" honest, because the skills and `spec-check.mjs` read them.
+
+**Re-read this file when**: the session starts; a task changes status; the
+conversation has been compacted and you are no longer sure which task you are
+on; you resume someone else's session.
+
+**Commands in this file.** Command blocks use `rg` (ripgrep) because it is fast
+where it exists. Its stand-ins are `grep -rn` / `grep -rl` for matching,
+`rg --files` → `find <dir> -name '<glob>'` where GNU find is available
+(PowerShell: `Get-ChildItem -Recurse -Filter`), and `sort` is optional.
+`mkdir -p <dir>` → `New-Item -ItemType Directory -Force <dir>` on PowerShell,
+where the built-in `mkdir` alias has no `-p` and fails on a directory that
+already exists. Run the equivalent your environment has — the requirement is that
+you actually read the files, not which binary did the reading.
+
+## Core Principles
+
+1. **Specs before code.** Files under `.specrune/spec/` describe how this project
+   does things. Read the relevant ones before writing code that touches them.
+2. **One active task at a time.** Work is scoped to a task, named in
+   `.specrune/.active-task`. That file decides what happens next.
+3. **Artifacts are the handoff.** Requirements, design and plan live in the
+   task directory as markdown. They are the contract between planning and
+   execution — and the only memory a fresh session gets for free.
+4. **Context is curated, not dumped.** A sub-agent receives exactly the spec and
+   research files listed in its jsonl manifest. Adding a file to a manifest is a
+   deliberate act.
+5. **Files are the state.** Anything not written under `.specrune/` did not
+   happen. A decision that stays in the conversation is gone at the next
+   compaction.
+
+## The data layer
+
+```
+.specrune/
+  workflow.md                 this file
+  config.yaml                 packages, spec-check settings (optional)
+  .developer                  your name — gitignored
+  .active-task                the bound task directory — gitignored
+  spec/<package>/<layer>/     contract files, each layer with its index.md
+  spec/guides/               cross-cutting thinking checklists
+  tasks/<MM-DD-slug>/        open task
+  tasks/archive/<YYYY-MM>/   finished task
+  sessions/<YYYYMMDDTHHMMSS>-<4hex>.md
+```
+
+A monorepo declares `packages:` in `config.yaml` and nests specs one level
+deeper (`spec/<package>/<layer>/`). A single-repo project omits the package
+level entirely. Both shapes are valid — pick one per project and stay with it.
+
+An empty `.specrune-disabled` file at the repository root switches everything
+off: the skills stop at their project gate and nothing under `.specrune/` runs.
+Remove the file to re-enable. Only the user creates or deletes it —
+`specrune-setup` reports the marker and leaves it alone.
+
+### Task directory
+
+```
+tasks/11-18-migrate-index/
+  task.json          metadata — the machine-readable half
+  prd.md             requirements (always)
+  design.md          technical design (complex tasks only)
+  implement.md       ordered execution plan (complex tasks only)
+  implement.jsonl    context manifest for the implementer
+  check.jsonl        context manifest for the check pass
+  research/          research notes (optional)
+  review.md          review ledger (created by the first review round)
+```
+
+`task.json`:
+
+```json
+{
+  "id": "11-18-migrate-index",
+  "name": "11-18-migrate-index",
+  "title": "Migrate the index renderer",
+  "description": "One or two sentences: what this delivers.",
+  "status": "planning",
+  "priority": "P2",
+  "creator": "Your Name",
+  "assignee": "Your Name",
+  "createdAt": "2026-11-18",
+  "completedAt": null,
+  "branch": "feat/migrate-index",
+  "parent": null,
+  "children": [],
+  "depends_on": [],
+  "decompose_reason": null,
+  "relatedFiles": [],
+  "notes": null
+}
+```
+
+- `status` is one of `planning`, `in_progress`, `completed`, `canceled`.
+  `planning → in_progress` is activation; `completed` and `canceled` are
+  terminal. A canceled task keeps `completedAt: null` — archiving it as finished
+  would erase the record of why it stopped.
+- `id`, `name` and the directory name are the same string
+  (`<MM-DD>-<slug>`). Older tasks carry extra keys (`base_branch`,
+  `worktree_path`, `commit`, `pr_url`, `subtasks`, `meta`) — harmless; nothing
+  requires them. `notes` takes a string or `null`.
+- `createdAt` / `completedAt` are `YYYY-MM-DD`, never overwritten once set.
+- `decompose_reason` records why this task was **not** split (see 1.0).
+- Extra keys are allowed. Skills read the ones above and ignore the rest.
+
+### Task artifacts
+
+`prd.md` carries seven sections: Goal, Confirmed Facts, Requirements, Acceptance
+Criteria, Deliverables, Out of Scope, Open Questions. Two headings are
+load-bearing for the decomposition check in 1.0 — write them exactly as
+`## Acceptance Criteria` and `## Deliverables` (or `## 验收标准` /
+`## 交付物`); any other spelling counts as zero there. The coverage taxonomy and
+implicit-requirement sweep are checklists in the brainstorm skill, not headings
+here.
+
+`design.md` must contain a section headed exactly `## Alternatives considered`
+(or `## 备选方案`) whenever it exists.
+
+Both manifests are one JSON object per line, spec and research documents only,
+never code paths:
+
+```json
+{"file": ".specrune/spec/backend/index.md", "reason": "conventions for the code being changed"}
+```
+
+### Session records
+
+One file per finished session, named `<UTC timestamp>-<4hex>.md`:
+
+```markdown
+---
+schema: 1
+id: 20261118T101500-a1b2
+session: <host session id, or "unknown">
+created: 2026-11-18T10:15:00Z
+developer: Your Name
+platform: opencode
+branch: feat/migrate-index
+task: tasks/11-18-migrate-index
+status: completed
+title: Migrate the index renderer
+---
+
+### Git Commits
+
+| Commit | Message |
+|--------|---------|
+| `abc1234` | feat: migrate the index renderer |
+
+### Summary
+
+Two or three sentences: what changed and why.
+
+### Main Changes
+
+- `<path/to/changed-file>` — what changed and why, one line per file
+
+### Testing
+
+- [OK] `<the command you ran>` — what it proved
+
+### Next Steps
+
+- `<what the next session should pick up, if anything>`
+```
+
+The record answers "what happened, which task, where to pick up". It is not a
+changelog of code — that is git. Write it before archiving the task, because the
+`task:` field resolves from `.active-task`, which archiving clears.
+
+### Active task pointer
+
+`.specrune/.active-task` holds one line: the task directory, relative to the
+repository root (`tasks/11-18-migrate-index`). Empty or absent means no task.
+
+There is **no fallback and no guessing**. Never infer the active task from "the
+newest directory", from a branch name, or from how many task files exist — that
+is how a session writes into another session's task.
+
+One checkout, one bound task. Two sessions working on different tasks need two
+git worktrees. If the pointer disagrees with what the user just told you, stop
+and ask which one wins; do not silently adopt either.
+
+## Phase Index
+
+Three phases. A task's `status` says which one you are in:
+
+| `status` | Phase | Entry point |
+|---|---|---|
+| none bound | — | triage: is this even a task? |
+| `planning` | 1 Plan | `#### 1.0` |
+| `in_progress` | 2 Execute | `#### 2.1` |
+| `completed` | 3 Finish | `#### 3.2` |
+
+Steps marked `[required]` are gates; the rest are reached for when needed.
+
+### Request triage
+
+Not every request is a task. Fix a typo, answer a question, adjust a comment —
+just do it. Create a task when the work has requirements worth writing down and
+an outcome someone can accept or reject.
+
+### Planning artifacts
+
+A lightweight task stays PRD-only. Add `design.md` when there is a real
+technical decision to make, and `implement.md` when execution needs an ordered
+plan. Adding an artifact you will not use is worse than not adding one.
+
+### Parent / child tasks
+
+Work too large for one session becomes a parent with child tasks. Children are
+full tasks: their own directory, artifacts, manifest. The parent tracks progress
+and nothing else. A child's `parent` names the parent directory; the parent's
+`children` lists the child directories.
+
+### Rules
+
+- One active task per session. Switching tasks means switching the pointer,
+  which is a user-visible act: say so.
+- Archive before starting something unrelated. A task tree full of finished work
+  is a task tree nobody reads.
+- Every write to `task.json` keeps it valid JSON. Read it, change the one field,
+  write it back whole.
+- Task paths never escape `.specrune/tasks/`.
+
+## Phase 1: Plan
+
+Understand the request, write it down, gather the context the executor will
+need, then activate the task.
+
+#### 1.0 Create the task `[required · once]`
+
+Load `specrune-brainstorm` if the requirements are not already crisp.
+
+Create the directory `.specrune/tasks/<MM-DD-slug>/` and write `task.json` with
+`status: "planning"`, then `prd.md` with the seven sections above. The directory name is
+`<month>-<day>-<ascii-slug>`; it must be unique, and a slug you invented from a
+guess is a sign you should have asked.
+
+**Decomposition gate.** Before writing requirements, decide one of three shapes:
+a single task, a parent plus ordered children, or unrelated siblings. A single
+task carrying more than 5 acceptance checkboxes or more than 3 deliverables must
+record why in `decompose_reason` — split it, or write the reason. Count
+`- [ ]` items under `## Acceptance Criteria` and list items under
+`## Deliverables`; a missing or misspelled heading counts as zero, so it cannot
+trip the gate — fix the heading before deciding, because a task whose size you
+cannot read is not a task you have sized. A per-task override may live in
+`task.json` under `meta` as `"meta": {"decompose_threshold": "<criteria>/<deliverables>"}`.
+
+Creating the task does **not** bind it. 1.4 does.
+
+#### 1.1 Requirement exploration `[required · repeatable]`
+
+Read the request against the codebase before writing requirements. The goal is to
+find the parts that are underspecified — those are where the implementation will
+guess, and guesses are where rework comes from.
+
+Write findings into `prd.md`:
+
+- **Goal** — one paragraph, what changes for the user.
+- **Confirmed Facts** — what you verified, with `file:line` anchors; drop facts
+  that do not bear on the change.
+- **Requirements** — what must be true when this is done.
+- **Acceptance Criteria** — how someone else verifies it. Checkable boxes, not
+  adjectives.
+- **Deliverables** — the files, commands or artifacts the work produces; this is
+  what the decomposition gate counts.
+- **Out of Scope** — what this change deliberately leaves out.
+- **Open Questions** — decisions still owed by the user; empty before 1.4.
+
+#### 1.2 Research `[optional · repeatable]`
+
+Hand the investigation to `specrune-research` when any of these is true:
+
+- the investigation spans five or more files, or must reconstruct a large
+  subsystem;
+- the answer lives outside this repository (dependency behavior, external APIs,
+  protocol docs) and it affects the requirements;
+- the reading would crowd out this session's context — details you will not need
+  once the conclusions are written down.
+
+Dispatch it as a sub-agent, or run it inline when the question is small; the
+skill is the same and it writes the report either way.
+
+Research goes to `research/*.md` and is cited from a manifest. It describes what
+exists; it does not recommend changes. Every report opens with an evidence card:
+status (VERIFIED / INCONCLUSIVE / NOT_FOUND), the sources behind it, and the git
+revision it was written against.
+
+A question too large for one pass is split into smaller questions, one report
+each, run in parallel. Three deep passes over the parts beat one shallow pass
+over the whole.
+
+#### 1.3 Curate the context manifests `[required · once]`
+
+List the specs, then write the ones this task actually touches into
+`implement.jsonl` and `check.jsonl` — one `{"file", "reason"}` object per line,
+spec and research documents only.
+
+```bash
+rg --files .specrune/spec | sort
+```
+
+A manifest with no real entries means every sub-agent runs with zero spec
+context. That is a decision, not an accident: if you leave one empty, say so in
+the handoff.
+
+#### 1.4 Activate the task `[required · once]`
+
+Ask the user before this step. Activation is where the plan stops being a draft.
+
+Show the goal, the acceptance criteria and the slug; wait for a yes; then:
+
+1. set `status` to `in_progress` and fill `branch` with the current branch;
+2. write the task directory into `.specrune/.active-task`.
+
+From here the pointer, not the conversation, says which task you are on.
+
+#### 1.5 Completion criteria
+
+Phase 1 is done when `prd.md` has checkable acceptance criteria, `design.md`
+exists if there was a real design decision, both manifests have real entries, and
+the task is activated. Anything short of that means Phase 2 starts by guessing.
+
+## Phase 2: Execute
+
+Implement against the specs and the plan, then check the result against both.
+
+#### 2.1 Implement `[required · repeatable]`
+
+Load `specrune-before-dev` first: it reads the task artifacts and the specs the
+change touches, and states the change boundary before any code is written.
+
+Then implement. Hand the work to a sub-agent when you want it isolated from this
+session's context; work inline when it is small enough that the round-trip costs
+more than it saves. Any generic sub-agent works — the prompt names
+`specrune-before-dev` and the task directory; that skill's *Handing it over*
+section is the assignment template. Role names (`specrune-implement`,
+`specrune-check`, `specrune-research`) are conventions, not shipped agents: the
+host may define dedicated ones with restricted tools, and if it defines none, do
+the work yourself. Either way:
+
+- Do not commit in this step.
+- If the manifests are missing something, add it to `implement.jsonl` before you
+  implement it — not after, and not by pasting the spec into the prompt, because
+  the next session only has the manifest.
+
+#### 2.2 Review — a fresh check `[required · repeatable]`
+
+Load `specrune-review`. A review is a **round**: a new pass that starts from the
+ledger in `review.md`, not from the previous round's memory. Findings are
+recorded there with an id, severity, `file:line`, evidence and status.
+
+The check is worth a sub-agent when you want a reader with no memory of writing
+the code; do it yourself when the change is small. Either way the skill's
+checklist is the same — only the freshness of the reader changes, and
+`specrune-review`'s *Handing it over* section has the assignment to paste.
+
+Each round verifies every open or fixed finding before it looks for new ones. A
+finding must trace to an acceptance criterion, a spec in `check.jsonl`, or the
+review checklist; otherwise it is at most a nit.
+
+A round that edited code, specs, task artifacts or templates cannot be green —
+its verdict stays red and the next fresh round verifies the fix. Writing
+`review.md` is the only permitted write.
+
+The checker records `Candidate: green|red`; the main session confirms it and
+records the final `Verdict`.
+
+#### 2.3 Fix findings and re-review `[required · repeatable]`
+
+Fix each open finding, append a fix record under it, then return to 2.2 with a
+new round. The fixer does not close findings — only the next fresh check can mark
+them verified.
+
+Default budget: **3 rounds**. Still red after round 3? Stop and hand the ledger to
+the user: extend the budget explicitly, accept or defer the remainder, or split a
+follow-up task. The cap is a circuit breaker, not a permanent ban.
+
+#### 2.4 Rollback `[on demand]`
+
+If an approach turns out to be wrong, discard the changes and re-plan. Do not
+layer a correction on top of a wrong shape — the result reads as intentional.
+
+## Phase 3: Finish
+
+Verify, update the specs the change made stale, commit, then record and archive.
+
+#### 3.1 Debug retrospective `[on demand]`
+
+If this task cost more than it should have, write down why while it is fresh —
+load `specrune-break-loop`. A retrospective that names a specific cause ("the
+spec said X but the code did Y") is worth keeping; one that says "more testing
+needed" is not.
+
+#### 3.2 Spec update `[required · once]`
+
+If this change introduced a pattern, contract or convention the specs do not
+describe, update them now — load `specrune-update-spec`. Read the target spec file
+before editing it: a duplicate section is worse than a missing one.
+
+Skip this when the change introduces nothing new. Updating specs for a typo fix
+makes the real changes harder to find.
+
+Then run the mechanical gate:
+
+```bash
+node <skills>/specrune-update-spec/scripts/spec-check.mjs
+```
+
+`<skills>` is the directory the skills were installed in: `.agents/skills` for a
+project install, `~/.agents/skills` for a global one. If neither has the file,
+say so — do not skip the gate silently.
+
+It proves references point at things that exist. It does not judge whether they
+are right — that is `specrune-spec-health`, on demand, never a gate.
+
+#### 3.3 Commit `[required · once]`
+
+Commit the code and the spec updates together. A spec change without the code it
+describes cannot be reviewed.
+
+#### 3.4 Record the session and archive `[required · once]`
+
+Load `specrune-finish-work`. Verify every acceptance criterion in `prd.md` first;
+the record claims what happened.
+
+Then, in this order — the record reads `task:` from the pointer, and archiving
+clears it:
+
+1. write `.specrune/sessions/<UTC timestamp>-<4hex>.md` (shape above);
+2. commit the record;
+3. set `status` to `completed` and `completedAt` to today; move the directory to
+   `.specrune/tasks/archive/<YYYY-MM>/`; clear `.specrune/.active-task`;
+4. commit the archive.
+
+A `canceled` task keeps its status and its empty completion date.
+
+## Customizing the workflow
+
+This file is yours. Steps can be renamed, reordered, merged or dropped, and
+phases can grow a fourth. Two things to keep intact even when editing:
+
+- the **file shapes** in "The data layer" — the skills and `spec-check.mjs` read
+  them, and a renamed key fails as a missing value, not as an error;
+- the **step reference** style (`#### N.M` under a `## Phase N`), so a session
+  that resumes can name the step it stopped at.

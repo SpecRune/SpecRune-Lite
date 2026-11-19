@@ -1,0 +1,159 @@
+# 任务模型
+
+> 任务契约的全部语义在这里：状态、活跃指针、阶段路由、工件、拆分、父子依赖、归档。
+> 磁盘上长什么样（键名、目录名、文件清单）见 req:backend/disk-format#directory-layout。
+> 没有写入器——这些字段由人或 Agent 直接编辑，本文件是编辑时唯一要遵守的判据。
+
+## 任务与 `task.json` {#task-model}
+
+一个任务 = `.specrune/tasks/` 下的一个目录，目录里至少有 `task.json` 与 `prd.md`。
+`task.json` 是文件不是数据库记录：没有校验器，写错不会在写入时报错，只会在读的时候变成误读。
+
+## 键集 {#task-json-keys}
+
+完整键表与示例在 req:backend/disk-format#task-json-keys，这里只讲**哪些键承担语义**：
+
+- `status` 决定阶段（req:task-model#phase-routing）。
+- `id` 与 `name` 都是目录名（`<MM-DD>-<slug>`）。两者都不能改——改目录名等于换任务。
+- `parent` / `children` 存**目录名**——也就是 `id` 的那个字符串（req:task-model#parent-child）。
+- `depends_on` 存必须先完成的任务目录名。
+- `decompose_reason` 记录"为什么没有拆分"（req:task-model#decomposition）。
+- 其余键是描述性的，写错不会让流程走岔，但会让记录不完整。
+
+多出来的键允许存在。任何人都可以往 `task.json` 加自己的字段，只要不覆盖上表语义。
+
+## 状态机 {#status-machine}
+
+四个状态，两条合法迁移弧：
+
+```
+planning ──activate──▶ in_progress ──finish──▶ completed
+   │                       │
+   └──────cancel───────────┴──▶ canceled
+```
+
+| 状态 | 含义 | 谁写 |
+|---|---|---|
+| `planning` | 任务已创建，需求/设计还在写 | `specrune-brainstorm` |
+| `in_progress` | 已激活，正在改代码 | `workflow.md` 的激活步骤（默认 `#### 1.4`） |
+| `completed` | 工作完成、评审通过、已归档 | `specrune-finish-work` |
+| `canceled` | 决定不做 | 人，任何时刻 |
+
+三条硬规矩：
+
+1. **`completed` 与 `canceled` 是终态。** 没有"重新打开"——要做就在原任务旁边新建一个，并在
+   `notes` 里指回旧的。翻回去会让归档记录说谎。
+2. **取消不写 `completedAt`。** 一个没完成的工作被标上完成时间，之后所有人都会读错。
+3. **创建不等于激活。** 只有激活步骤能把 `planning` 改成 `in_progress`，因为"计划阶段"这个状态
+   的全部意义是"还没开始改代码"。
+
+旧形态的 `task start` 会把 `canceled` 的任务"捡回来"直接改成 `in_progress`。现在不这么做：
+要恢复一个取消的任务，先把 `status` 改回 `planning`，在 `notes` 写一行为什么恢复，再走正常激活。
+
+## 活跃指针 {#active-task-pointer}
+
+`.specrune/.active-task` 是一行路径。它回答唯一一个问题：**这个 checkout 现在绑的是哪个任务。**
+
+```
+$ cat .specrune/.active-task
+tasks/11-18-migrate-index
+```
+
+四条纪律：
+
+- **没有回退。** 指针不存在就是没有任务。绝不从"最新目录""当前分支名""`tasks/` 下有几个任务"
+  去猜——猜错的代价是把 A 会话的工作写进 B 任务，而且没有任何记录会显示这件事发生过。
+- **陈旧就清。** 指针指向的目录不存在，或任务的 `status` 已是终态，说明它过期了：清掉，然后
+  重新分诊，别沿用。
+- **改指针是可见动作。** 切换任务时必须说出来（"现在绑定的是 X，之前的 Y 已解绑"）。旧形态由
+  hook 每轮核对，现在只有这句话能让人发现绑错了。
+- **一个 checkout 一个任务。** 两个会话同时改不同任务就要两个 worktree。物理隔离比任何锁可靠。
+
+为什么放弃旧形态的六层回退：那套回退连原作者都不完全信任（`ResolveOptions.AllowSingleSessionFallback`
+的注释点名它造成了四起缺陷，默认关闭）。单文件加一条纪律在正确率上不差，且错的时候是**明确地错**。
+
+## 阶段路由 {#phase-routing}
+
+`status` 映射到 `workflow.md` 的入口步骤：
+
+| `status` | 阶段 | 入口 |
+|---|---|---|
+| 无绑定 | — | 分诊：这真是个任务吗？ |
+| `planning` | Phase 1 Plan | `#### 1.0` |
+| `in_progress` | Phase 2 Execute | `#### 2.1` |
+| `completed` | Phase 3 Finish | `#### 3.2` |
+| `canceled` | — | 记录，不是待办 |
+
+这张表是**默认模板**的形状。项目可以改 `workflow.md` 的编号甚至阶段名——文件赢，表只在文件
+没说话时提供默认值（`specrune-next` 的 Step 3 原文如此）。
+
+**没有状态字段记录"走到第几步"。** 进度靠证据判断：`prd.md` 有没有六节、`design.md` 有没有
+备选方案节、manifest 是否非空、`review.md` 有没有通过轮、`task.json` 的 `status` 是什么。
+多一个 `step` 字段就多一处会与文件内容矛盾的地方，而文件本身已经足够判断；代价是每次都要读
+几个文件——比修复矛盾便宜。
+
+## 工件 {#artifacts}
+
+任务目录里的四种文件，各有承重职责：
+
+| 文件 | 何时写 | 承重结构 |
+|---|---|---|
+| `prd.md` | 每个任务都写 | 六节：Goal / Confirmed Facts / Requirements / Acceptance Criteria / Out of Scope / Open Questions。标题必须恰好是 `## Acceptance Criteria`（或 `## 验收标准`）与 `## Deliverables`（或 `## 交付物`）——拆分闸门只数这两个标题下的条目 |
+| `design.md` | 复杂任务 | 必须含 `## Alternatives considered`（或 `## 备选方案`）。从没写下被否掉的方案的设计只是描述，不是决定 |
+| `implement.md` | 复杂任务 | 有序清单 + 验证命令 + 风险文件/回滚点 |
+| `implement.jsonl` / `check.jsonl` | 复杂任务；实现开始前要有真实条目 | 一行一个 JSON 对象 `{"file": ".specrune/spec/backend/index.md", "reason": "..."}`，只列规范与调研产物，不列源码路径 |
+
+两个 manifest 是**子 Agent 的上下文清单**：列了什么它就读什么，空清单等于让它按模型习惯写代码。
+这是决定而不是意外——跳过时要在交接里说明。
+
+轻量任务可以只写 `prd.md`；复杂任务三件齐。判据不是文件多少，而是"另一个人能不能只靠这些
+文件验收"。精确的文件名、JSON 行格式与档案落盘见 req:backend/disk-format#artifacts-and-manifest。
+
+## 拆分 {#decomposition}
+
+写需求之前先决定形态，三选一：
+
+| 形态 | 什么时候 | 长什么样 |
+|---|---|---|
+| 单任务 | 一个会话能做完，验收标准可一次核完 | 一个目录 |
+| 父 + 有序子 | 有明确的先后依赖 | 父目录 + `children` 列子，子有 `parent` 与 `depends_on` |
+| 无父子 | 互相独立，可并行 | 几个平级目录，`parent` 都是 null |
+
+**默认阈值**：单个任务承载超过 **5 条**验收标准，或超过 **3 个**交付物，必须拆分，或写
+`decompose_reason` 说明为什么不拆。
+
+计数规则：数 `## Acceptance Criteria` 下的 `- [ ]` 条目，与 `## Deliverables` 下的列表项。
+标题写错或缺失都算零条，因此**永远不会因为数不出来而拦住你**——理由要么写清楚，要么承认没拆。
+
+单个任务可以用 `"meta": {"decompose_threshold": "6/4"}` 覆盖默认阈值。
+
+**这条没有机械闸门。** 旧形态由 `task start` 拒绝超阈值的任务；现在它只写在 `workflow.md` 与
+`specrune-brainstorm` 里，靠执行者遵守。这是 pull 语义下所有"闸门"的共同形态
+（req:architecture#pull-semantics）：能机械判的（引用能否解析）有脚本，判不了的（该不该拆）只有纪律。
+
+## 父子与依赖 {#parent-child}
+
+- 子任务的 `parent` 存**父任务的目录名**；父任务的 `children` 列出子任务的目录名。两个方向都要写
+  ——单向链接比没有链接更糟，读者会以为另一半不存在。
+- `depends_on` 列出必须先完成的任务目录名。被依赖的任务处于 `canceled` 时**不满足依赖**：
+  取消意味着那件事不会发生，后面等它的任务应当重新评估而不是直接开工。
+- 父任务只能在所有子任务都 `completed` 之后进入 `completed`。有一个子还在 `in_progress`，
+  父任务就是 `in_progress`；父任务不得先归档。
+- 父任务只跟踪进度，不写自己的产物（`prd.md` 之外的）。父任务有 `design.md` 通常说明拆分错了
+  ——设计属于具体的子任务。
+- `depends_on` 指向不存在的目录、跨父依赖、成环，都是**手工编辑才能造成的**错误：没有校验器，
+  唯一防线是写完后 `cat` 一遍相邻任务的 `task.json` 核对。
+
+## 归档 {#archiving}
+
+归档 = 把目录移到 `.specrune/tasks/archive/<YYYY-MM>/<原目录名>/`，把 `status` 改成终态，
+清掉 `.active-task`。
+
+- `completed` 的任务写真实的 `completedAt`（`YYYY-MM-DD`，写上就不再覆盖）；`canceled` 的保持
+  `completedAt: null`。
+- 归档月份取 `completedAt` 的年月；取消的任务取归档当天的年月（它没有完成时间可用）。
+- 顺序是**先写会话记录，再归档**：会话记录的 `task:` 字段从活跃指针解析，归档会清指针，
+  反过来的话记录里就没有任务名了（req:sessions#record-contract）。
+- 除移动目录与清指针外不动别的文件。任务目录就是记录；删掉等于把决策过程一起删了。
+
+`tasks/` 下留着一堆已完成的任务是没人会读的任务树；完成即归档。
