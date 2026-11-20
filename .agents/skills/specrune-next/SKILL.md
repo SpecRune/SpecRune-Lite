@@ -89,6 +89,16 @@ and step numbers that file names — it may be rewritten to match how the team
 works. If a step it names does not exist, say so instead of inventing one: the
 silent failure here is following last month's step number.
 
+**If the file calls a `specrune` subcommand** (`task create`,
+`context --mode phase`) or carries `[workflow-state:...]` blocks, it is a
+pre-removal install, not a team edit — the current template contains none of
+that. Do not try to run those commands, and do not report the workflow as
+unavailable: say the data layer is stale, that the fix is `specrune-setup` →
+**Legacy refresh**, and route by the file's structure in the meantime if the
+user wants to keep working. What actually blocks an agent in that state is
+believing a binary must exist before any step can run; nothing in this skill
+needs one.
+
 Do not expect a per-turn breadcrumb. Nothing injects it; this skill is the
 replacement for that. The consequence is real and worth stating when you hand
 off: **a long session that gets compacted forgets which task it is on**. That is

@@ -61,5 +61,9 @@ survived survived.
 - Do not recreate `.specrune/.template-hashes.json`, `.specrune/.version` or a
   version file: they belonged to the CLI era's updater and nothing reads them
   now. If a project still has one, it is dead weight — safe to delete.
+- A `.specrune/workflow.md` whose steps call `specrune <subcommand>`, or that
+  contains `[workflow-state:...]` blocks, is a pre-removal install rather than a
+  team edit. Agents that read it conclude a CLI exists and report the workflow as
+  unavailable. Fix it with `specrune-setup` → **Legacy refresh**, not by hand.
 - Do not write to the host's session store. `mem.mjs` opens it read-only on
   purpose; a write can corrupt a live database.

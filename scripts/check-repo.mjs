@@ -9,6 +9,9 @@
 //   3. no stale CLI surface         — a `specrune <subcommand>` mention in a skill
 //                                     is a claim about an installation that no
 //                                     longer exists
+//   4. workflow templates are current — both the one copied into external
+//                                     projects and this repo's live copy carry
+//                                     neither of the CLI-era markers
 //
 //   node scripts/check-repo.mjs [--verbose]
 
@@ -109,6 +112,36 @@ function checkCliSurface() {
   }
 }
 
+/**
+ * A workflow template is copied into every external project, and this repo's own
+ * `.specrune/workflow.md` is its live copy. Both must be free of the markers that
+ * make an agent believe a binary is required: `specrune <subcommand>` and
+ * `[workflow-state:...]` breadcrumbs. The template lives under the skills tree,
+ * so `checkCliSurface` already reports its CLI lines; only the repo's own copy
+ * needs that second scan here.
+ */
+const BREADCRUMB = /\[workflow-state:[^\]]*\]/g;
+
+function checkWorkflowTemplates() {
+  const files = [
+    { file: path.join(SKILLS_DIR, 'specrune-setup', 'assets', 'workflow.md'), patterns: [BREADCRUMB] },
+    { file: path.join(ROOT, '.specrune', 'workflow.md'), patterns: [CLI_SURFACE, BREADCRUMB] },
+  ];
+  for (const { file, patterns } of files) {
+    if (!fs.existsSync(file)) {
+      problems.push(`${rel(file)}: missing`);
+      continue;
+    }
+    const text = fs.readFileSync(file, 'utf8');
+    for (const pattern of patterns) {
+      for (const match of text.matchAll(pattern)) {
+        const line = text.slice(0, match.index).split(/\r?\n/).length;
+        problems.push(`${rel(file)}:${line}: CLI-era workflow marker → "${match[0]}"`);
+      }
+    }
+  }
+}
+
 function runSpecCheck() {
   const result = spawnSync(process.execPath, [SPEC_CHECK, '--repo', ROOT, '--quiet'], { encoding: 'utf8' });
   const output = (result.stdout || '').trim();
@@ -123,6 +156,7 @@ function runSpecCheck() {
 checkSkills();
 checkLinks();
 checkCliSurface();
+checkWorkflowTemplates();
 const specSummary = runSpecCheck();
 
 if (problems.length > 0) {
@@ -132,5 +166,5 @@ if (problems.length > 0) {
 }
 
 const skillCount = fs.readdirSync(SKILLS_DIR, { withFileTypes: true }).filter((e) => e.isDirectory()).length;
-process.stdout.write(`ok — ${skillCount} skills, links resolve, no stale CLI surface\n`);
+process.stdout.write(`ok — ${skillCount} skills, links resolve, no stale CLI surface, workflow templates current\n`);
 if (specSummary) process.stdout.write(`${specSummary}\n`);

@@ -95,6 +95,7 @@ scripts/check-repo.mjs           第三层：本仓库门禁（不是产品的�
 | 5 套插件安装器 | `plugins/` 109 个文件 | 无 | 删除 |
 | npm 分发 | `npm/` 12 个文件 | 无（复制目录） | 删除 |
 | 升级 / 卸载 / 迁移 / 自愈 | `update` / `uninstall` / `ablate` / `restore` | 重装 skill | 删除 |
+| 已装项目的数据层迁移 | `update` 按哈希清单改自己写过的文件 | `specrune-setup` 的 Legacy refresh：一次判定 + 用户确认后覆盖 `workflow.md` | 缩成一次性 prompt |
 | 阶段索引 / breadcrumb / `#### N.M` 解析 | 编译器读 `workflow.md` | 无人解析；`#### N.M` 只作为人和 Agent 的引用锚 | 删除契约 |
 
 最后一行是这次改造最划算的部分：那三份契约存在的唯一理由是"让注入正确"。注入没了，

@@ -166,16 +166,23 @@ token 过滤宁漏报不误报：含空格 / 通配 / `..` / `|` / 引号 / 括�
 ### 技能格式门禁 {#skill-format-gate}
 
 规格引用只是半个门禁。另一半在 `scripts/check-repo.mjs`（`task check`，本仓库的 CI 入口）。
-它检查 12 个 skill 自身的形状，四项：
+它检查 12 个 skill 自身的形状，五项：
 
 1. 每个 `specrune-*` 目录都有 `SKILL.md`，frontmatter 的 `name` 等于目录名。
 2. `description` 非空且不超过 1024 字节——超了模型侧的注册会截断，截断后的描述可能不再说明
    这个 skill 什么时候用。
 3. skill 里的相对 markdown 链接都指向真实文件。
 4. 正文不再出现 `specrune <子命令>`：CLI 已不存在，提到它就是错的。
+5. 两份 workflow 模板（`specrune-setup/assets/workflow.md` 与本仓 `.specrune/workflow.md`）
+   都不含 CLI 时代指纹：`specrune <子命令>` 与 `[workflow-state:...]`。
 
-最后一项看着像洁癖，实际是最容易退化的地方——重写 skill 时复制旧句子，会带进一条"照抄就失败"
+第四项看着像洁癖，实际是最容易退化的地方——重写 skill 时复制旧句子，会带进一条"照抄就失败"
 的命令，而读者（Agent）会真的去执行它。
+
+第五项换了个靶子：不是"别写坏句子"，而是"别把旧时代的模板再发出去"。模板是外部项目拿到的
+唯一副本（req:architecture#data-contract），它一旦带上 CLI 命令，那个项目的 Agent 就会先判定
+要装二进制、再判定工作流不可用，而本仓自己的检查当时看不到——旧门禁只扫 `.agents/skills`，
+`workflow.md` 不在扫程里（req:backend/disk-format#workflow-shape）。
 
 这个脚本属于本仓库，不是产品的一部分（req:architecture#layers）：外部项目没有它也能用 SpecRune。
 

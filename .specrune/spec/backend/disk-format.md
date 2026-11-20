@@ -158,6 +158,10 @@ Open Questions。其中两个标题**承重**——分解判定数的是 `## Acc
 不是所有工具都尊重（模板见 `.agents/skills/specrune-setup/assets/gitignore`）。
 仓库根的 `.agents/skills/` 是分发物本身，通常提交。
 
+CLI 时代这份文件忽略的是 `.current-task`（旧名）。只忽略了旧名的项目，`.active-task` 实际上
+没被忽略：`git status` 会列出它，`git add .specrune` 会把某个开发者的任务指针提交进去。
+`git check-ignore -v .specrune/.active-task` 没有输出就是命中这个旧状态。
+
 ## `workflow.md` 的形状 {#workflow-shape}
 
 `workflow.md` 是三段结构：`## Phase 1: Plan` / `## Phase 2: Execute` / `## Phase 3: Finish`，
@@ -166,6 +170,25 @@ Open Questions。其中两个标题**承重**——分解判定数的是 `## Acc
 **没有程序解析这个文件**（req:architecture#pull-semantics）。`#### N.M` 编号保留下来，是因为
 skill 与会话记录会写"下一步见 `#### 2.2`"，人按编号能跳过去。改编号就要搜一遍引用它的地方
 （`rg -n '#### [0-9]' .agents/skills .specrune/spec .specrune/sessions`），否则指针会指到不存在的步骤。
+
+**CLI 时代的 workflow.md 不是一种形状，是安装漏了。** 它有两处指纹：步骤里写
+`specrune <子命令>`（`task create`、`context --mode phase`、`session log`），以及
+`[workflow-state:...]` breadcrumb 块。当前模板两者都不含，所以命中即证明文件早于 CLI 删除，
+不是团队改写。这类文件的危害不在读不到，而在 Agent 照做：它据此判定"要装 CLI"，找不到二进制后
+把整个工作流报成不可用（req:scope#external-project-first 的第三类）。
+
+处理归 `specrune-setup` 的 Legacy refresh：用模板覆盖 workflow.md，同时清掉旧安装遗留的这些落点。
+
+```
+.specrune/.version                       CLI 时代的版本戳
+.specrune/.template-hashes.json          旧升级器的三方比对清单
+.specrune/.runtime/                      检查器自己写的报告目录
+.specrune/.agents/                       旧安装器把 skill 装进项目内部的落点
+.opencode/plugins/specrune.ts            注入插件
+.opencode/commands/specrune/             `specrune task current` 之类的旧斜杠命令
+```
+
+`spec/`、`tasks/`、`sessions/` 不动——旧会话记录里的空字段是那个年代的事实，不是要补齐的缺陷。
 
 ## 反例 {#counterexamples}
 

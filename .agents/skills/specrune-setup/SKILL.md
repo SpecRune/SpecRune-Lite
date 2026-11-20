@@ -1,6 +1,6 @@
 ---
 name: specrune-setup
-description: Initialize a SpecRune project, or bootstrap/refresh .specrune/spec/ from the codebase. Safe to re-run; an existing project refreshes its spec without re-initializing.
+description: Initialize a SpecRune project, migrate one installed before the CLI was removed, or bootstrap/refresh .specrune/spec/ from the codebase. Safe to re-run; an existing project refreshes its spec without re-initializing.
 disable-model-invocation: true
 ---
 # specrune-setup
@@ -22,10 +22,112 @@ Run from the repository root.
 |---|---|
 | `.specrune-disabled` exists | Tell the user the project is disabled. Leave the marker; delete it only when the user explicitly asks to enable the project, then continue below. |
 | `.specrune/` is missing | Confirm initialization with the user, collect the developer name (suggest `git config user.name`), then run **Initialize**. |
+| `.specrune/` holds a CLI-era data layer | Run **Legacy refresh**, then **Spec workflow**. |
 | `.specrune/` exists | Skip Initialize; run **Spec workflow**. |
 
 If both exist, the marker wins: report it and stop unless the user explicitly
 asks to enable the project.
+
+To tell a current data layer from a CLI-era one, look for any of these. A current
+install writes none of them, so a hit means the data layer predates the CLI
+removal — possibly hand-patched since, which fixes the prose and not the rest of
+the install:
+
+- `workflow.md` steps that call `specrune <subcommand>`, or `[workflow-state:...]`
+  breadcrumb blocks. The template in `assets/` contains neither.
+- `.specrune/.version` or `.specrune/.template-hashes.json`.
+- `.specrune/.gitignore` ignoring `.current-task` — the pointer was renamed to
+  `.active-task`, so the old pattern protects nothing.
+- Uncommented `config.yaml` keys from that era: `session_commit_message`,
+  `max_journal_lines`, `session_auto_commit`, `context_injection`,
+  `prompt_injection`, `hooks`, `dispatch`.
+
+## Legacy refresh
+
+A project initialized before the CLI was removed still carries that era's data
+layer. Its `workflow.md` is the old template: steps tell the agent to run a
+`specrune` subcommand (`task create`, `context --mode phase`, `session log`), and
+the file is laced with `[workflow-state:...]` breadcrumb blocks that nothing
+injects any more. Nothing parses it, but agents read it — so they conclude a CLI
+exists, fail to find one, and report the whole workflow as unavailable. That is
+the failure this step exists to remove.
+
+Scan from the repository root:
+
+```bash
+rg -n '\[workflow-state:|^\s*specrune [a-z]' .specrune/workflow.md
+```
+
+That hit is proof, not a judgement call: the template in `assets/` contains
+neither pattern, so no current install produces it. Then check which of these
+leftovers exist (each is optional — absence is the healthy state):
+
+| Path | What it was |
+|---|---|
+| `.specrune/.version` | version stamp of the CLI era |
+| `.specrune/.template-hashes.json` | old updater's three-way-merge manifest |
+| `.specrune/.runtime/` | reports the removed checker wrote |
+| `.specrune/.agents/` | the old in-project install target for skills |
+| `.opencode/plugins/specrune.ts` | the injection plugin |
+| `.opencode/commands/specrune/` | slash commands that shell out to the CLI |
+| `.opencode/agents/specrune-*.md` | role agents worded for that plugin |
+
+The skill set drifts the same way. List `.agents/skills/specrune-*`: an install
+this old can still carry `specrune-continue` and `specrune-spec-bootstrap`, which
+were renamed to `specrune-next` and `specrune-setup`, and can lack skills added
+since. Skills are replaced wholesale, never patched — so report the drift and let
+the user drop the current set in from wherever they installed it. Never write or
+edit a skill on their behalf.
+
+Then:
+
+1. Report every hit and the whole plan below (deletions, the `workflow.md`
+   replacement, the `AGENTS.md` block), then wait for a yes. Nothing you remove
+   here is read by an agent any more: no skill, script or host config points at
+   those leftovers.
+2. Replace `.specrune/workflow.md` with the skill's `assets/workflow.md`. This is
+   the only case where a refresh overwrites the workflow — it is not the team's
+   prose, it is the install that missed the removal. Before overwriting, check
+   whether the team edited it: `git log --oneline -- .specrune/workflow.md`
+   showing only the commit that created it means the file is still the shipped
+   template and nothing is lost. If `.specrune/` is not tracked at all, or there
+   are later edits, name the sections the replacement drops and let the user
+   decide; never silently discard edits. (The old template is identical across
+   projects, so a file matching the CLI-era section list — `## SpecRune System`,
+   `1.3 Configure context`, `3.4 Wrap-up reminder` — was never touched.)
+3. Say what changed shape: step titles and numbers follow the current template
+   (`1.3` curates manifests instead of configuring context, `3.4` records and
+   archives instead of printing a reminder), and the `specrune-*` slash commands
+   that called the CLI are gone — `specrune-next` is reached by asking, or by its
+   own description.
+4. Leave `.specrune/spec/`, `tasks/` and `sessions/` untouched. They are project
+   data. Old session records keep their old frontmatter as history: an empty
+   `platform:` or a missing field is a record of the era, not a defect to
+   backfill. One exception: a spec line that tells the reader to run a removed
+   subcommand is a false contract, not history — route those to
+   `specrune-update-spec` instead of leaving them, since the same sentence that
+   sent you here will send the next agent there.
+5. If `AGENTS.md` has no SpecRune block, append `assets/agents-snippet.md` with
+   the user's permission. A CLI-era install never wrote one — the plugin injected
+   the reminder instead — so this is the other half of why such a project's agent
+   never knew where the workflow lived.
+6. Check `.specrune/.gitignore`. If it ignores `.current-task` it predates the
+   rename to `.active-task`, so the bound task is not ignored at all: `git status`
+   lists it and `git add .specrune` commits one developer's task pointer. Verify
+   with `git check-ignore -v .specrune/.active-task` — silence means the pattern
+   is stale, so copy `assets/gitignore` over the file. Skip this when the root
+   `.gitignore` already ignores `.specrune/`; the nested file then does nothing.
+7. Treat `.specrune/config.yaml` the same way: keep the values something still
+   reads — `packages:`, `default_package:`, and
+   `spec_check.retired_budget_percent` / `spec_check.exclude` — and drop the rest.
+   Keys from the CLI era (`session_commit_message`, `max_journal_lines`,
+   `session_auto_commit`, `context_injection`, `prompt_injection`, `hooks`,
+   `dispatch`) are read by nothing, and their comments advertise subcommands that
+   no longer exist (a `doctor` command, `specs --fix`). With no live key set,
+   copying `assets/config.yaml` over it loses nothing.
+
+Run **Spec workflow** afterwards: the spec tree itself is still worth a refresh,
+and its gate is what tells the user whether the project is healthy now.
 
 ## Initialize
 
@@ -115,7 +217,10 @@ block is what makes an agent reach for `specrune-next` on its own, and that
 - Read every existing spec file before editing it. Add or correct only missing
   and stale content; never replace a user-written spec wholesale.
 - Preserve the user's `.specrune/config.yaml` and `workflow.md`; do not rewrite
-  them to match the templates on a refresh.
+  them to match the templates on a refresh. The one exception is **Legacy
+  refresh**: a `workflow.md` that still calls the removed CLI is the old install,
+  not the team's prose, and gets replaced; `config.yaml` keeps every value a
+  reader still reads and loses only the keys nothing consumes.
 - A second run is a refresh: same repository state, same result, no duplicate
   tasks, no lost edits.
 
