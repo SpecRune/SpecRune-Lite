@@ -169,7 +169,7 @@ func TestRegister_MakesEntryRetrievable(t *testing.T) {
 - Bug fixes owe a **reproduction case first**. This repo has no test runner: the
   case is either a repeatable command in `scripts/` or a sequence of file edits
   for `scripts/check-repo.mjs` to catch. The discipline that used to live in the
-  backend testing guidelines is now split between the gate
+  per-layer testing guidelines is now split between the gate
   (req:consistency#spec-ref-check) and the pre-commit checklist
   (req:guides/quality-guidelines#pre-commit-checklist).
 

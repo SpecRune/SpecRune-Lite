@@ -92,9 +92,9 @@ node .agents/skills/specrune-update-spec/scripts/spec-check.mjs [--repo <path>] 
   `文件清单` 才进收集态；只有以 `| [` 开头的表格行算条目。
 - 空清单意味着"这里没有权威"，不是"全都没收录"——否则一个刚建的空 `index.md` 会把整层报成孤儿。
 
-历史：`backend/index.md` 曾因为清单标题写的是「文件清单」而识别面不认它，导致 index-ref 与
-孤儿检测**双双静默失效**——两个检查都因为"没有清单"而跳过，输出看起来完全正常。
-识别面宽到三个关键词，就是因为这次事故。
+历史：当时的 `backend/index.md`（该层现已改名 `data/`）曾因为清单标题写的是「文件清单」而
+识别面不认它，导致 index-ref 与孤儿检测**双双静默失效**——两个检查都因为"没有清单"而跳过，
+输出看起来完全正常。识别面宽到三个关键词，就是因为这次事故。
 
 ### 锚点重复声明 {#anchor-duplicate}
 
@@ -182,7 +182,7 @@ token 过滤宁漏报不误报：含空格 / 通配 / `..` / `|` / 引号 / 括�
 第五项换了个靶子：不是"别写坏句子"，而是"别把旧时代的模板再发出去"。模板是外部项目拿到的
 唯一副本（req:architecture#data-contract），它一旦带上 CLI 命令，那个项目的 Agent 就会先判定
 要装二进制、再判定工作流不可用，而本仓自己的检查当时看不到——旧门禁只扫 `.agents/skills`，
-`workflow.md` 不在扫程里（req:backend/disk-format#workflow-shape）。
+`workflow.md` 不在扫程里（req:data/disk-format#workflow-shape）。
 
 这个脚本属于本仓库，不是产品的一部分（req:architecture#layers）：外部项目没有它也能用 SpecRune。
 

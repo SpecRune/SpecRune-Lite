@@ -121,4 +121,4 @@ anything a reader would otherwise have to rediscover from the diff.
 - **不写过程情绪**：见 req:sessions#record-why。
 - **不合并多个会话**：一个会话一个文件；跨会话的东西属于任务目录。
 - **不在任务目录里写会话记录**：`sessions/` 是唯一被检索的地方，
-  落盘位置见 req:backend/disk-format#session-record-file。
+  落盘位置见 req:data/disk-format#session-record-file。

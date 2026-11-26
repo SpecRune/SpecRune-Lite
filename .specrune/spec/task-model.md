@@ -1,7 +1,7 @@
 # 任务模型
 
 > 任务契约的全部语义在这里：状态、活跃指针、阶段路由、工件、拆分、父子依赖、归档。
-> 磁盘上长什么样（键名、目录名、文件清单）见 req:backend/disk-format#directory-layout。
+> 磁盘上长什么样（键名、目录名、文件清单）见 req:data/disk-format#directory-layout。
 > 没有写入器——这些字段由人或 Agent 直接编辑，本文件是编辑时唯一要遵守的判据。
 
 ## 任务与 `task.json` {#task-model}
@@ -11,7 +11,7 @@
 
 ## 键集 {#task-json-keys}
 
-完整键表与示例在 req:backend/disk-format#task-json-keys，这里只讲**哪些键承担语义**：
+完整键表与示例在 req:data/disk-format#task-json-keys，这里只讲**哪些键承担语义**：
 
 - `status` 决定阶段（req:task-model#phase-routing）。
 - `id` 与 `name` 都是目录名（`<MM-DD>-<slug>`）。两者都不能改——改目录名等于换任务。
@@ -107,7 +107,7 @@ tasks/11-18-migrate-index
 这是决定而不是意外——跳过时要在交接里说明。
 
 轻量任务可以只写 `prd.md`；复杂任务三件齐。判据不是文件多少，而是"另一个人能不能只靠这些
-文件验收"。精确的文件名、JSON 行格式与档案落盘见 req:backend/disk-format#artifacts-and-manifest。
+文件验收"。精确的文件名、JSON 行格式与档案落盘见 req:data/disk-format#artifacts-and-manifest。
 
 ## 拆分 {#decomposition}
 

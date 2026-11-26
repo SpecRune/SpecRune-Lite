@@ -41,8 +41,8 @@ One catch-all fallback applies one failure's cure to another's disease.
 This repository paid for the generic version: "can't connect → restart the
 daemon" treats a *hung* connection as a *dead* one. A hang only needs this
 round degraded (the connection stays usable); a restart is for the dead case.
-The distinction (`Timeout` vs `EOF`) and the full degradation contract live in
-`../backend/error-handling.md` — that file says *how* to write it; this guide
+The distinction (`Timeout` vs `EOF`) and the full degradation contract belong
+in that layer's spec file — it says *how* to write it; this guide
 says *when to notice*: if two failures have different names, they probably
 need different handling.
 

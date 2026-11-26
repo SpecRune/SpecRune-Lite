@@ -98,7 +98,7 @@ SpecRune 是一份**可复制的 skill 发行物**：12 个 markdown skill、两
 - **不做跨宿主记忆读取。** 只有 OpenCode 有脚本；其他宿主不假装搜过（req:sessions#host-session-search）。
 - **不做自动升级 / 卸载 / 迁移。** 装的是文件，重装即覆盖。唯一的例外是 `specrune-setup` 的
   Legacy refresh：CLI 时代铺下的 `workflow.md` 会让外部项目的 Agent 判定"要装二进制"，
-  那不是可选的清理，而是安装没跟上（req:backend/disk-format#workflow-shape）。
+  那不是可选的清理，而是安装没跟上（req:data/disk-format#workflow-shape）。
 - **不做任务生命周期的机械闸门。** 拆分阈值、完成条件、归档都是纪律；想强制就写自己项目的脚本。
 - **不做自动 commit。** 写 `.specrune/` 的动作从不顺手提交。
 

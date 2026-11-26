@@ -54,7 +54,7 @@
 
 | 文件 | 覆盖范围 |
 |------|----------|
-| [backend/disk-format.md](./backend/disk-format.md) | `.specrune/` 目录布局、`task.json` 键表、任务目录命名与归档路径、工件与 manifest、会话记录落盘、活跃指针、机器本地文件、`workflow.md` 形状（req:backend/disk-format#directory-layout req:backend/disk-format#task-json-keys req:backend/disk-format#task-dir-naming req:backend/disk-format#artifacts-and-manifest req:backend/disk-format#session-record-file req:backend/disk-format#active-pointer req:backend/disk-format#machine-local req:backend/disk-format#workflow-shape） |
+| [data/disk-format.md](./data/disk-format.md) | `.specrune/` 目录布局、`task.json` 键表、任务目录命名与归档路径、工件与 manifest、会话记录落盘、活跃指针、机器本地文件、`workflow.md` 形状（req:data/disk-format#directory-layout req:data/disk-format#task-json-keys req:data/disk-format#task-dir-naming req:data/disk-format#artifacts-and-manifest req:data/disk-format#session-record-file req:data/disk-format#active-pointer req:data/disk-format#machine-local req:data/disk-format#workflow-shape） |
 
 `guides/` 是第三类内容：写作与思考指南（质量门禁、测试、故障模式、复用、跨层、子代理派发）。
 清单由 `guides/index.md` 自己维护——那一层的 index 就是它的权威，本文件不重复列。
@@ -70,5 +70,5 @@
 | 写会话记录、跨会话找历史 | `sessions.md` |
 | 写或改某条规格 | `write-time-conflict.md`，再按本文件顶部五条规则 |
 | 看闸门报的 warning 是什么意思 | `spec-health.md` |
-| 改 `task.json` 或任何落盘格式 | `backend/disk-format.md`，并同步 `.agents/skills/specrune-setup/assets/` |
+| 改 `task.json` 或任何落盘格式 | `data/disk-format.md`，并同步 `.agents/skills/specrune-setup/assets/` |
 | 写作与思考方法（不是产品契约） | `guides/index.md` |

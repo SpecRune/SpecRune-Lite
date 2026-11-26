@@ -52,11 +52,11 @@ scripts/check-repo.mjs           第三层：本仓库门禁（不是产品的�
   的唯一副本，两边不一致时外部项目永远拿到旧形状。
 - **读者只有三类**：Agent（照 skill 里的命令读）、`spec-check.mjs`（只读 `spec/` 的引用与体积）、
   `specrune-board`（只读 `tasks/` 与 `spec/` 生成 HTML）。没有第四个读者会替你校验。
-- **磁盘形状的权威**是 req:backend/disk-format#directory-layout；语义（状态、指针、拆分）的权威
+- **磁盘形状的权威**是 req:data/disk-format#directory-layout；语义（状态、指针、拆分）的权威
   是 req:task-model#task-model。
 
 `.developer`、`.active-task`、`.agents/` 是机器本地的，进 `.specrune/.gitignore`
-（req:backend/disk-format#machine-local）。其余提交进仓库——它们是团队共享的状态。
+（req:data/disk-format#machine-local）。其余提交进仓库——它们是团队共享的状态。
 
 ## pull 语义 {#pull-semantics}
 
@@ -100,7 +100,7 @@ scripts/check-repo.mjs           第三层：本仓库门禁（不是产品的�
 
 最后一行是这次改造最划算的部分：那三份契约存在的唯一理由是"让注入正确"。注入没了，
 它们从"必须维护"变成"维护成本"。`#### N.M` 编号保留下来，是因为 skill 与任务记录会写
-"下一步见 `#### 2.2`"——人按编号能跳过去，但没有代码在读它（req:backend/disk-format#workflow-shape）。
+"下一步见 `#### 2.2`"——人按编号能跳过去，但没有代码在读它（req:data/disk-format#workflow-shape）。
 
 ## 发行物 {#distribution}
 

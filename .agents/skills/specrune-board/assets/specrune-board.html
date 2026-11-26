@@ -1297,7 +1297,7 @@
     return out;
   }
 
-  // 引用目标解析：`backend/disk-format` 是「目录 + 文件名」，`task-lifecycle`
+  // 引用目标解析：`data/disk-format` 是「目录 + 文件名」，`task-lifecycle`
   // 只有文件名——后者指向别层的同名文件，按 basename 匹配。
   //
   // 同名文件跨层共存时（不同层各有一份 injection-chain.md）只按字典序
