@@ -194,14 +194,15 @@ Read the current task's artifacts (`prd.md`, then `design.md` /
 `implement.md` when present), then find the specs that apply. List every spec
 first so a relevant one outside the changed files is not missed; for each
 changed package/layer read its spec index and follow the quality checklist it
-points at, including the cross-cutting guides:
+points at. If the project keeps cross-cutting guides, read that index too; the
+scaffold does not create one, so its absence is normal:
 
 ```bash
 cat .specrune/.active-task
 cat .specrune/tasks/<task-dir>/prd.md
 rg --files .specrune/spec | sort
 cat .specrune/spec/<package>/<layer>/index.md
-cat .specrune/spec/guides/index.md
+cat .specrune/spec/guides/index.md   # only if it exists
 ```
 
 A dispatched check sub-agent uses the task path from its dispatch prompt or

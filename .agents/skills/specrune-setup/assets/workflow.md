@@ -46,7 +46,6 @@ you actually read the files, not which binary did the reading.
   .developer                  your name — gitignored
   .active-task                the bound task directory — gitignored
   spec/<package>/<layer>/     contract files, each layer with its index.md
-  spec/guides/               cross-cutting thinking checklists
   tasks/<MM-DD-slug>/        open task
   tasks/archive/<YYYY-MM>/   finished task
   sessions/<YYYYMMDDTHHMMSS>-<4hex>.md

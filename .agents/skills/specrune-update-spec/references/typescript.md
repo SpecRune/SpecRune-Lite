@@ -18,16 +18,25 @@ Wrong → Correct:
 
 ```text
 Wrong:   `src/store/slug.ts:41`
-Correct: `src/store/slug.ts` and the exported `slugify` function
+Correct: `src/store/slug.ts` — slug generation must be deterministic
 ```
 
-Write the symbol in prose.
+State the behavior the file must satisfy instead of pointing into it.
 
-## Prefer symbol names over file paths
+## A prose symbol name is the shape with no checker
 
-`slug.ts`'s exported `slugify` beats `slug.ts`, and both beat `slug.ts:41`. A
-file reference can only assert "the file exists"; a symbol name tells the
-reader what matters.
+`slug.ts`'s exported `slugify` reads better than `slug.ts` — and is judged by
+nothing. `spec-check.mjs` evaluates backtick **paths** (`path-ref`) and `req:`
+anchors (`anchor-ref`); a symbol name in prose is neither, so it survives the
+rename silently.
+
+This distribution has no assertion fence, so there is no second place to put
+the name where a machine would check it. Do not write it:
+
+```text
+Wrong:   `slugify` in `src/store/slug.ts` must be deterministic
+Correct: `src/store/slug.ts` — slug generation must be deterministic
+```
 
 ## The shapes and what guards them
 
@@ -36,13 +45,20 @@ reader what matters.
 | `req:<file>#<slug>` | anchor-ref — fails when the anchor is gone |
 | backtick repo path, e.g. `` `src/store/slug.ts` `` | path-ref — fails when the file is gone |
 | `` `src/store/slug.ts:41` `` | line-anchor — warning only; never rely on it |
+| prose symbol name, e.g. `` `slugify` `` | nothing — do not write it |
 
 That is the whole vocabulary, and it is language-independent apart from which
-extensions count as a repo path. There is no assertion fence: the gate checks
-that a reference resolves, not that the sentence beside it is still true. Pin
-behavior with a test, and let the spec name the test.
+extensions count as a repo path. The gate checks that a reference resolves, not
+that the sentence beside it is still true. Pin behavior with a test, and let the
+spec state the rule in words — naming the test function in the spec is one more
+name no gate checks.
 
 Non-code references follow the same rule. A URL or a config key is judged only
 when it is spelled as a repo path — everything else is prose the gate
 deliberately ignores, so do not expect a green run to mean a sentence is
 current.
+
+## Same discipline as the Go guide
+
+Everything else in [go.md](go.md) — line numbers never locate, paths and
+behavior instead of symbol names — applies here unchanged.

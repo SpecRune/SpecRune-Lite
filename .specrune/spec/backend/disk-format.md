@@ -133,6 +133,10 @@ Open Questions。其中两个标题**承重**——分解判定数的是 `## Acc
 路径相对仓库根。写侧只用 `file` 与 `reason` 两个键；读侧容忍 `path` / `description` 这类旧别名，
 但新数据不要用它们。
 
+看板（`.agents/skills/specrune-board/assets/specrune-board.html` 的 `parseJsonl`）与写侧同口径：只有带**字符串**
+`file` / `path` 的行算生效条目；解析失败的坏行与缺键行逐行带行号列出，而不是静默丢弃——
+「清单看着是全的」正是最坏的失败形态；含 `_example` 键的行是种子行，单列计数、不计入条目。
+
 ## 会话记录文件 {#session-record-file}
 
 文件名 `<YYYYMMDDTHHMMSS>-<4hex>.md`，本地时间加四位随机后缀（防同秒碰撞）。

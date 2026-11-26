@@ -21,8 +21,10 @@ skill; `specrune-next` is the recovery, and re-running it is cheap.
 - `workflow.md` — the local workflow: phases, numbered steps, triage rules.
   Nothing parses it. Its shape matters because skills point at step numbers.
 - `spec/<domain>/<layer>/` — code-specs; `index.md` points at the files in that
-  layer; `spec/guides/` holds cross-cutting checklists. Read, not injected: a
-  task's `implement.jsonl` / `check.jsonl` names what to load by hand.
+  layer. Read, not injected: a task's `implement.jsonl` / `check.jsonl` names
+  what to load by hand. A project that wants cross-cutting checklists keeps them
+  in `spec/guides/`; this is a user directory, not something `specrune-setup`
+  creates.
 - `tasks/<MM-DD-slug>/` — `prd.md`, optional `design.md` / `implement.md`,
   `research/*.md`, and the two manifests (one `{"file","reason"}` per line).
   Finished tasks move to `tasks/archive/<YYYY-MM>/`.

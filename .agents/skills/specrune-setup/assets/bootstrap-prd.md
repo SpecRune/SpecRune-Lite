@@ -15,28 +15,26 @@ whole checklist at once.
 
 ## Status
 
-- [ ] Decide which template files survive
-- [ ] Fill each survivor with this project's real patterns
-- [ ] Trim `index.md` files to the surviving set
+- [ ] Replace the example blocks in each layer's `index.md`
+- [ ] Fill the layer with this project's real patterns
+- [ ] Delete the sections this project has no answer for
 - [ ] Run the spec gate clean
 
 ---
 
-## Templates are a starting point, not a contract
+## The scaffold is a starting shape, not a contract
 
-The scaffolded files are a **candidate set** for a typical project of this type.
-Delete every one with no counterpart in this repository: a backend with no
-database should not ship `spec/backend/database-guidelines.md`; a frontend with no
-client state library should not ship `spec/frontend/state-management.md`. A spec
-file describing something the project does not do is worse than a missing one —
-later sessions read specs as ground truth and will invent architecture to match.
+Each layer ships a single `index.md` — the block shape, two example blocks, an
+empty file table, and one `req:` pointer between the examples. Replace the
+examples with constraints this project actually depends on, and delete a sample
+block once you have substituted your own. A spec file describing something the
+project does not do is worse than a missing one — later sessions read specs as
+ground truth and will invent architecture to match.
 
-When you delete or rename a file, update that layer's `index.md` so it lists only
-files that actually exist. `<skills>/specrune-update-spec/scripts/spec-check.mjs` reports both directions
+Do not grow the tree by default. One file per layer until it stops fitting; when
+you do add one, update that layer's `index.md` file table so it lists only files
+that actually exist. `<skills>/specrune-update-spec/scripts/spec-check.mjs` reports both directions
 (`index-ref` for a listed-but-missing file, `index-orphan` for an unlisted one).
-
-`spec/guides/` ships pre-filled with general thinking guides. They are
-customize-or-remove, not fill-from-scratch.
 
 ---
 
@@ -62,7 +60,7 @@ an inherited rule that is no longer true is a trap, not a spec.
 For each spec file that survives:
 
 - find 2–3 real examples of the pattern in this repository;
-- cite real paths and symbols, never hypothetical ones;
+- cite real file paths, never hypothetical ones;
 - document the anti-patterns the code clearly avoids;
 - prefer an invariant call sites assume over a style preference.
 

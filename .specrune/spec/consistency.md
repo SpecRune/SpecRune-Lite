@@ -43,7 +43,7 @@ node .agents/skills/specrune-update-spec/scripts/spec-check.mjs [--repo <path>] 
 | `anchor-ref` | error | 是 | `req:<file>#<slug>` 的目标文件与 `{#slug}` 都必须存在 |
 | `index-orphan` | error | 是 | 某层有清单，且清单没收录该层的某个直接子 `.md` |
 | `anchor-duplicate` | error | 是 | 同一文件里同一 `{#slug}` 在标题行上声明了两次以上 |
-| `line-anchor` | warning | 否 | 引用了「文件 + 行号」形式的定位（行号会静默腐烂，改用符号名） |
+| `line-anchor` | warning | 否 | 引用了「文件 + 行号」形式的定位（行号会静默腐烂，改用文件路径） |
 | `retired-budget` | warning | 否 | 单文件退役块行数占非空行比例 ≥ 10%（req:spec-health#retired-budget） |
 | `path-example` | example | 否 | 形如路径但**解析不出是应该的**：占位符、机器本地路径、Go 包路径、行号锚点、运行期产物 |
 

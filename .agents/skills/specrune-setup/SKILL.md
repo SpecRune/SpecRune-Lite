@@ -140,8 +140,7 @@ retype templates.
 | `.specrune/config.yaml` | `assets/config.yaml` | All keys optional and commented out. |
 | `.specrune/.developer` | — | One line: the developer's name. |
 | `.specrune/.gitignore` | `assets/gitignore` | Machine-local state. **Add these patterns to the repository's own `.gitignore` too** if `.specrune/` is tracked — a nested `.gitignore` is not respected by every tool. |
-| `.specrune/spec/<layer>/` | `assets/spec/backend/` or `assets/spec/frontend/` | Copy the set that matches the project, then delete files that do not apply. |
-| `.specrune/spec/guides/` | `assets/spec/guides/` | Cross-cutting checklists, pre-filled. |
+| `.specrune/spec/<layer>/` | `assets/spec/backend/` or `assets/spec/frontend/` | One `index.md` per layer. Copy the set that matches the project; a repo with both a server and a UI gets both layers. |
 | `.specrune/tasks/00-bootstrap-guidelines/` | `assets/bootstrap-prd.md` | Write it to `prd.md`; add the `task.json` below. |
 | `.specrune/sessions/` | — | Empty; create on first record. |
 | `AGENTS.md` | `assets/agents-snippet.md` | Append the block if `AGENTS.md` exists; create the file if not. It is the reminder that makes agents reach for `specrune-next` without being told. If the user does not want their `AGENTS.md` touched, skip it and say what they lose: the workflow then starts only when someone types `/specrune-next` or asks what is next. |
@@ -151,9 +150,9 @@ managed by an updater, so nothing needs to track what it wrote.
 
 Which template set? Look at the code: a server, CLI or database lets
 `assets/spec/backend/` apply; a browser UI with components and client state fits
-`assets/spec/frontend/`. A repository can take both, and most should trim rather
-than add: a template describing something the project does not do is worse than a
-missing file, because later sessions read specs as ground truth.
+`assets/spec/frontend/`. A repository can take both. Do not create a layer the
+project has no code for: an empty `frontend/index.md` in a pure service is a file
+later sessions read as "frontend rules exist and say nothing".
 
 Record the choice in the task's `notes`.
 

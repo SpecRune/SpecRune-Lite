@@ -1,48 +1,64 @@
-# Backend Development Guidelines
+# Backend Specs
 
-> How server-side code is written and organized in this project.
-
----
-
-## Guidelines Index
-
-| Guide | Description | Status |
-|-------|-------------|--------|
-| [Directory Structure](./directory-structure.md) | Module organization and file layout | To fill |
-| [Database Guidelines](./database-guidelines.md) | ORM patterns, queries, migrations | To fill |
-| [Error Handling](./error-handling.md) | Error types, handling strategies | To fill |
-| [Quality Guidelines](./quality-guidelines.md) | Code standards, forbidden patterns | To fill |
-| [Logging Guidelines](./logging-guidelines.md) | Structured logging, log levels | To fill |
-
-Each file covers one decision area. A file is only worth reading once it states
-this project's real practice; the generic advice is already in the model's
-training data, and the specifics are what it cannot guess.
+> Only what the source cannot answer: why it is done this way, what is forbidden,
+> and what breaks when a rule is crossed. Signatures, fields, env keys, error
+> codes and counts are read from the code — copying them here only creates
+> something that rots.
 
 ---
 
-## How to Fill These Guidelines
+## Block shape
 
-For each file:
+One constraint per heading; the heading ends in an anchor (`{#slug}`) so
+`req:<file>#<slug>` can point at it. Two parts only:
 
-1. Write down what this project **actually does**, not what it should do.
-2. Quote real code from this repository as the example.
-3. Delete any section this project has no answer for. An empty heading with
-   "To be filled" under it is worse than a missing one — it teaches every reader
-   that the file is not maintained.
-4. Reference code by the **symbol** that owns the fact, then by its file. Never
-   use a line number as a locator: it is stale after the next edit and nothing
-   checks it. A symbol name survives a rename; a line number survives nothing.
-   For references between spec files, write `req:<file>#<anchor>` — the shared
-   hygiene rules are at req:guides/index#spec-hygiene.
-5. State numbers a reader can re-check — a count, a limit, a default — and name
-   where the number lives in code, so the next reader can tell drift from memory.
+- **Trigger** — when the block applies.
+- **Constraint** — what must hold, and what breaks when someone crosses it.
 
-Forbidden patterns and recorded mistakes each cost one line and save the next
-contributor a repeat; keep the reason they were banned, not the story of finding out.
+## Example: atomic write {#atomic-write}
 
-These files are read by AI assistants and by new team members. Both need the same
-thing: enough specifics to produce code that looks like it was written here.
+**Trigger** any path that writes a spec file or a build artifact.
+
+**Constraint**
+- Write a sibling temp file and rename it into place; never overwrite in place.
+  A failure halfway leaves half a file, and the reader cannot tell it from an old
+  one — there is no error to observe afterwards.
+
+## Example: no leftovers on failure {#no-leftovers}
+
+**Trigger** any failure path of a writer.
+
+**Constraint**
+- Remove the temp file when the write fails. A leftover reads as corruption, and
+  the atomic-write block above is why the temp file exists at all.
+
+## Files in this layer
+
+One file until it stops fitting. Split after 16 KB, or when a second unrelated
+subject shows up — and delete first: most of the time what goes is worth more
+than what comes. Adding a file means adding a row here: once this table has any
+row, a file it does not list is an `index-orphan`.
+
+| File | Covers | Status |
+|------|--------|--------|
 
 ---
+
+## How to Fill This File
+
+1. Write what this project **actually does**, not what it should do. Quote real
+   code as the example.
+2. Delete any section this project has no answer for, and delete the two example
+   blocks once you have substituted your own. An empty heading with "To be
+   filled" under it is worse than a missing one — it teaches every reader that
+   the file is not maintained.
+3. Point at the file that owns a fact and state the rule; never copy a
+   signature, a field list, an error table, a count or a symbol name. Those are
+   source facts with no gate behind them: they read fine long after they stopped
+   being true. To point at another spec block, write `req:<layer>/index#<slug>` —
+   and prefix the package name in a monorepo (`req:<package>/backend/index#<slug>`),
+   because the gate resolves that token from the repository root.
+4. Keep history out of the body — how the rule came to be belongs in the session
+   record or `design.md`, with one pointer from the block.
 
 **Language**: Write these documents in **English**.

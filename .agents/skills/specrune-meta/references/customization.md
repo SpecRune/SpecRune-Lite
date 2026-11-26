@@ -5,7 +5,7 @@ Match the request to the file, then read it: local content is authoritative.
 | Want to change… | Open |
 |---|---|
 | phases, step order, triage rules | `.specrune/workflow.md` (keep `#### N.M` numbering) |
-| coding conventions, contracts, checklists | `.specrune/spec/<domain>/<layer>/*.md` or `spec/guides/` |
+| coding conventions, contracts | `.specrune/spec/<domain>/<layer>/*.md`; cross-cutting checklists, if you keep any, in `spec/guides/` |
 | what a sub-agent reads | `implement.jsonl` / `check.jsonl` in the task, plus the agent definition in the host |
 | skills | the skill directory itself — but read "Upgrading" below first |
 | what the gate checks | `<skills>/specrune-update-spec/scripts/spec-check.mjs` and `config.yaml` |

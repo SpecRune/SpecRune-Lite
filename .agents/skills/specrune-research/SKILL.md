@@ -47,8 +47,8 @@ plain `<slug>.md`, no subdirectories. Name the slug after the topic
 - With no task directory, return the findings in the conversation and say there is
   nowhere to file them. Never invent or bind a task directory.
 - Never copy source into the task tree. Cite it as `path` plus `lines` in the card,
-  and `path:line` in the body — the revision pins both. Specs cannot do that, which
-  is why they locate by symbol name.
+  and `path:line` in the body — the revision pins both. Specs cannot do that: they
+  carry a file path and the rule, and nothing pins a revision.
 
 If the write fails, report the failure. Do not claim a file exists because you
 intended it to.

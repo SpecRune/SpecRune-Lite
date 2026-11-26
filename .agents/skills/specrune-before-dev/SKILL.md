@@ -80,8 +80,9 @@ a convenient one.
    ```
 
    Read `.specrune/spec/<package>/<layer>/index.md` for each area you touch and
-   follow it into the concrete guideline files. The index is a pointer, not the
-   goal. Include `spec/guides/index.md` for cross-cutting checklists.
+   follow it into the concrete guideline files. The index is the pointer, not the
+   goal. If the project keeps a `spec/guides/index.md`, read it too; the scaffold
+   does not create one, so its absence is normal.
 
    Skip the files the task already lists in `implement.jsonl` only if you have
    read them; the manifest says what the task needs, not what you inherited.

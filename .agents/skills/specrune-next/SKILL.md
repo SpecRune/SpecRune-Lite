@@ -109,8 +109,8 @@ why re-running this skill is normal, not a repair.
 Read the indexes for the areas the work will touch, not all of them:
 
 ```bash
-cat .specrune/spec/guides/index.md
-# and .specrune/spec/<package>/<layer>/index.md for the layers involved
+# .specrune/spec/guides/index.md only if the project keeps one
+cat .specrune/spec/<package>/<layer>/index.md
 ```
 
 Then triage:

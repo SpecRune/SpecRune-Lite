@@ -8,11 +8,12 @@
 | reusable pattern | spec, patterns section |
 | gotcha ("X must happen before Y") | spec, warning callout |
 | team convention | quality guidelines |
-| thinking trigger ("don't forget X") | `.specrune/spec/guides/` checklist |
+| thinking trigger ("don't forget X") | a short checklist file in the layer it concerns |
 
 - "How to **write** the code" → a spec layer file.
-- "What to **consider** before writing" → `guides/`, as a short checklist that
-  points at specs and never duplicates them.
+- "What to **consider** before writing" → a checklist that points at specs and
+  never duplicates them. `spec/guides/` is where a project usually keeps them;
+  the scaffold does not create that directory.
 
 
 
