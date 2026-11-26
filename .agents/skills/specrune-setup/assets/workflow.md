@@ -127,7 +127,7 @@ Both manifests are one JSON object per line, spec and research documents only,
 never code paths:
 
 ```json
-{"file": ".specrune/spec/backend/index.md", "reason": "conventions for the code being changed"}
+{"file": ".specrune/spec/<layer>/index.md", "reason": "conventions for the code being changed"}
 ```
 
 ### Session records

@@ -140,7 +140,7 @@ retype templates.
 | `.specrune/config.yaml` | `assets/config.yaml` | All keys optional and commented out. |
 | `.specrune/.developer` | — | One line: the developer's name. |
 | `.specrune/.gitignore` | `assets/gitignore` | Machine-local state. **Add these patterns to the repository's own `.gitignore` too** if `.specrune/` is tracked — a nested `.gitignore` is not respected by every tool. |
-| `.specrune/spec/<layer>/` | `assets/spec/backend/` or `assets/spec/frontend/` | One `index.md` per layer. Copy the set that matches the project; a repo with both a server and a UI gets both layers. |
+| `.specrune/spec/<layer>/` | `assets/spec/layer-index.md` | One `index.md` per layer, named after the split the repository already has (see below). Copy the same skeleton into each. |
 | `.specrune/tasks/00-bootstrap-guidelines/` | `assets/bootstrap-prd.md` | Write it to `prd.md`; add the `task.json` below. |
 | `.specrune/sessions/` | — | Empty; create on first record. |
 | `AGENTS.md` | `assets/agents-snippet.md` | Append the block if `AGENTS.md` exists; create the file if not. It is the reminder that makes agents reach for `specrune-next` without being told. If the user does not want their `AGENTS.md` touched, skip it and say what they lose: the workflow then starts only when someone types `/specrune-next` or asks what is next. |
@@ -148,13 +148,38 @@ retype templates.
 No `.gitkeep`, no version file, no template-hash manifest — nothing here is
 managed by an updater, so nothing needs to track what it wrote.
 
-Which template set? Look at the code: a server, CLI or database lets
-`assets/spec/backend/` apply; a browser UI with components and client state fits
-`assets/spec/frontend/`. A repository can take both. Do not create a layer the
-project has no code for: an empty `frontend/index.md` in a pure service is a file
-later sessions read as "frontend rules exist and say nothing".
+Which layers? Derive them from the repository, never from a fixed menu. A layer
+is a directory whose code obeys one set of rules and where a newcomer could
+genuinely get those rules wrong; its name is the directory's own name, not a role
+label invented for it.
 
-Record the choice in the task's `notes`.
+- **A server, a worker and a shared library** → `spec/server/`, `spec/worker/`,
+  `spec/lib/`, or whatever those directories are actually called.
+- **A single-purpose repository with no internal split** → one layer named after
+  the unit that holds the code (`spec/engine/`, `spec/skills/`, `spec/cli/`), or
+  no layer at all: keep the block files directly under `spec/` (`spec/writer.md`,
+  `spec/disk-format.md`) and let `spec/index.md` list them in its file table. A
+  lone layer whose name is a guess is worse than none — nothing about it is
+  anchored to code that exists.
+- **`backend` / `frontend`** is one valid pair, not the default. Use it only when
+  the repository is literally split that way; a CLI or a data pipeline that calls
+  itself `backend` teaches every later session a lie about the architecture.
+
+The skeleton `assets/spec/layer-index.md` is role-neutral: it carries the block
+shape, two examples and the fill instructions, and its H1 is a placeholder the
+setup replaces with the real layer name. Do not create a layer the project has no
+code for — an empty `index.md` for a layer that does not exist is a file later
+sessions read as "rules exist here and say nothing".
+
+What the layer decision costs, so the choice is informed: `spec-check.mjs` only
+runs the path and anchor scans on files **inside** a layer. A block file kept at
+`spec/<file>.md` still gets its `req:` anchors checked, but its backticked paths
+are not — root-level prose is allowed to mention paths that live outside the
+repository. A layer earns that stricter scan, which is the second reason to
+prefer one when the code has a real split.
+
+Record the layers you created, and why the split is the one the code has, in the
+task's `notes`.
 
 The bootstrap task's `task.json`:
 
@@ -175,7 +200,7 @@ The bootstrap task's `task.json`:
   "children": [],
   "decompose_reason": "Bootstrap is one checklist with no separable, independently acceptable slice.",
   "relatedFiles": [".specrune/spec/"],
-  "notes": "Created by specrune-setup; template set: <backend|frontend|both>"
+  "notes": "Created by specrune-setup; layers: <layer names, or \"none\">"
 }
 ```
 

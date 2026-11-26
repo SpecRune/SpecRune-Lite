@@ -101,7 +101,7 @@ tasks/11-18-migrate-index
 | `prd.md` | 每个任务都写 | 六节：Goal / Confirmed Facts / Requirements / Acceptance Criteria / Out of Scope / Open Questions。标题必须恰好是 `## Acceptance Criteria`（或 `## 验收标准`）与 `## Deliverables`（或 `## 交付物`）——拆分闸门只数这两个标题下的条目 |
 | `design.md` | 复杂任务 | 必须含 `## Alternatives considered`（或 `## 备选方案`）。从没写下被否掉的方案的设计只是描述，不是决定 |
 | `implement.md` | 复杂任务 | 有序清单 + 验证命令 + 风险文件/回滚点 |
-| `implement.jsonl` / `check.jsonl` | 复杂任务；实现开始前要有真实条目 | 一行一个 JSON 对象 `{"file": ".specrune/spec/backend/index.md", "reason": "..."}`，只列规范与调研产物，不列源码路径 |
+| `implement.jsonl` / `check.jsonl` | 复杂任务；实现开始前要有真实条目 | 一行一个 JSON 对象 `{"file": ".specrune/spec/<layer>/index.md", "reason": "..."}`，只列规范与调研产物，不列源码路径 |
 
 两个 manifest 是**子 Agent 的上下文清单**：列了什么它就读什么，空清单等于让它按模型习惯写代码。
 这是决定而不是意外——跳过时要在交接里说明。

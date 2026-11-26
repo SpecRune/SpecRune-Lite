@@ -5,7 +5,7 @@ A manifest entry is what a sub-agent actually receives. `implement.jsonl` and
 hand:
 
 ```json
-{"file": ".specrune/spec/backend/index.md", "reason": "conventions for the code being changed"}
+{"file": ".specrune/spec/<layer>/index.md", "reason": "conventions for the code being changed"}
 {"file": ".specrune/tasks/11-18-migrate-index/research/parser-shape.md", "reason": "what the current parser does"}
 ```
 

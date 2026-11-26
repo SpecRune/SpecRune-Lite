@@ -19,17 +19,21 @@ whole checklist at once.
 - [ ] Fill the layer with this project's real patterns
 - [ ] Delete the sections this project has no answer for
 - [ ] Run the spec gate clean
-
 ---
 
 ## The scaffold is a starting shape, not a contract
 
 Each layer ships a single `index.md` — the block shape, two example blocks, an
-empty file table, and one `req:` pointer between the examples. Replace the
-examples with constraints this project actually depends on, and delete a sample
-block once you have substituted your own. A spec file describing something the
-project does not do is worse than a missing one — later sessions read specs as
-ground truth and will invent architecture to match.
+empty file table. Replace the examples with constraints this project actually
+depends on, and delete a sample block once you have substituted your own. A spec
+file describing something the project does not do is worse than a missing one —
+later sessions read specs as ground truth and will invent architecture to match.
+
+If the layer split the setup chose does not match the code — the repository has
+no such directory, or two layers carry identical rules — rename, merge or drop
+layers now, and say so. The split is a starting guess from the directory listing,
+not a contract; a layer named after nothing in the tree is a place later sessions
+read as "rules exist here" and then find nothing to obey.
 
 Do not grow the tree by default. One file per layer until it stops fitting; when
 you do add one, update that layer's `index.md` file table so it lists only files

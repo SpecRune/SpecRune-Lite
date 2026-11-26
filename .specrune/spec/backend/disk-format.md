@@ -126,7 +126,7 @@ Open Questions。其中两个标题**承重**——分解判定数的是 `## Acc
 两个 manifest 是 JSON Lines，一行一个对象：
 
 ```json
-{"file": ".specrune/spec/backend/index.md", "reason": "conventions for the code being changed"}
+{"file": ".specrune/spec/<layer>/index.md", "reason": "conventions for the code being changed"}
 ```
 
 `file` 只放规格与调研产物，不放源码路径——子 Agent 拿这份清单去读上下文，源码路径在那里没有意义。

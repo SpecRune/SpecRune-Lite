@@ -1,4 +1,4 @@
-# Backend Specs
+# <Layer> Specs
 
 > Only what the source cannot answer: why it is done this way, what is forbidden,
 > and what breaks when a rule is crossed. Signatures, fields, env keys, error
@@ -17,7 +17,7 @@ One constraint per heading; the heading ends in an anchor (`{#slug}`) so
 
 ## Example: atomic write {#atomic-write}
 
-**Trigger** any path that writes a spec file or a build artifact.
+**Trigger** any path that writes a file a later reader trusts.
 
 **Constraint**
 - Write a sibling temp file and rename it into place; never overwrite in place.
@@ -46,19 +46,21 @@ row, a file it does not list is an `index-orphan`.
 
 ## How to Fill This File
 
-1. Write what this project **actually does**, not what it should do. Quote real
+1. Rename the H1 to this layer's real name — the directory already has it.
+2. Write what this project **actually does**, not what it should do. Quote real
    code as the example.
-2. Delete any section this project has no answer for, and delete the two example
+3. Delete any section this project has no answer for, and delete the two example
    blocks once you have substituted your own. An empty heading with "To be
    filled" under it is worse than a missing one — it teaches every reader that
    the file is not maintained.
-3. Point at the file that owns a fact and state the rule; never copy a
-   signature, a field list, an error table, a count or a symbol name. Those are
-   source facts with no gate behind them: they read fine long after they stopped
-   being true. To point at another spec block, write `req:<layer>/index#<slug>` —
-   and prefix the package name in a monorepo (`req:<package>/backend/index#<slug>`),
-   because the gate resolves that token from the repository root.
-4. Keep history out of the body — how the rule came to be belongs in the session
+4. Point at the file that owns a fact and state the rule; never copy a
+   signature, a field list, an error-code table, a count or a symbol name. Those
+   are source facts with no gate behind them: they read fine long after they
+   stopped being true. To point at another spec block, write
+   `req:<layer>/index#<slug>` — and prefix the package name in a monorepo
+   (`req:<package>/<layer>/index#<slug>`), because the gate resolves that token
+   from the repository root.
+5. Keep history out of the body — how the rule came to be belongs in the session
    record or `design.md`, with one pointer from the block.
 
 **Language**: Write these documents in **English**.
