@@ -121,7 +121,9 @@ implicit-requirement sweep are checklists in the brainstorm skill, not headings
 here.
 
 `design.md` must contain a section headed exactly `## Alternatives considered`
-(or `## 备选方案`) whenever it exists.
+(or `## 备选方案`) whenever it exists. When the design carries a real technical
+decision, it must also carry a structured decision summary (选择 / 原因 /
+代价/权衡 / 影响范围 / 重新评估条件) — the only input to controlled promotion.
 
 Both manifests are one JSON object per line, spec and research documents only,
 never code paths:
@@ -408,6 +410,15 @@ before editing it: a duplicate section is worse than a missing one.
 
 Skip this when the change introduces nothing new. Updating specs for a typo fix
 makes the real changes harder to find.
+
+Before the mechanical gate, handle each structured decision summary — including
+the `Promote:` candidates recorded in `review.md`: promote only a cross-task,
+long-lived, verifiable, currently valid rule with a clear target spec, conflict
+result and supersedes relation; otherwise keep it in the task record and prompt.
+Auto-write only that summary, preserve the source task and `取代：req:<file>#<slug>`
+when replacing a contract, never scan or extract the whole design, and never
+write session records. A failed or ambiguous promotion is reported and does not
+block the archive.
 
 Then run the mechanical gate:
 
