@@ -22,10 +22,10 @@ but in making this class of bug impossible to repeat.
 
 ## 2. Why earlier fixes failed (if applicable)
 
-Check whether this was hit before: `rg -n "<symptom>" .specrune/sessions/`
-(escalate to `node <skills>/specrune-update-spec/scripts/mem.mjs search "<symptom>"`
-for the reasoning behind older entries — update-spec
-step 3 has the two-sources table). A
+Check whether this was hit before: `rg -n "<symptom>" .specrune/sessions/ || true`
+(the directory may not exist yet; `rg` then exits 2). Escalate to
+`node <skills>/specrune-update-spec/scripts/mem.mjs search "<symptom>"` for the
+reasoning behind older entries — update-spec step 3 has the two-sources table. A
 repeat is the strongest evidence for which category applies.
 
 - **Surface Fix** — treated the symptom, not the root cause

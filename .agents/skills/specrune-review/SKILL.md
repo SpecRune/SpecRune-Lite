@@ -99,6 +99,7 @@ Candidate: red
 Verdict: red
 New: F1, F2
 Verified: none
+Promote: none
 Notes: ...
 ```
 
@@ -117,6 +118,10 @@ Rules:
   `reopened` is `open` again. `fixed` is not closed.
 - **A round is one fresh check, not one fix.** Fix records hang under the
   finding; they do not open a round.
+- **Promote candidates are not findings.** A round that finds one writes
+  `Promote: <summary> → <spec>#<slug>` in its own round block — one line per
+  candidate, `none` when there are none. It never opens a finding id, and the
+  write itself belongs to `specrune-finish-work`.
 - **The finding line is authoritative, `## Rounds` is the index.** Every status
   change is two edits in the same pass: the `- Rn <status>:` line under the
   finding and the round's `New` / `Verified` lists. Nothing validates that they
@@ -224,10 +229,10 @@ cross-task, long-lived, verifiable, and currently valid, and the target spec,
 conflict result, and supersedes relation are unambiguous. A one-off
 implementation detail, an unverified judgment, or a process-only explanation
 stays in the task record. When all conditions are clear, record the candidate
-in the ledger as `Promote: <summary> → <spec>#<slug>` and leave the write to
-`specrune-finish-work` — a round that edits specs cannot be green. Never scan
-or extract the whole design, write session records or mem entries, or revisit
-archived tasks. If safety is unclear or the write fails, prompt only; do not
+on the round's `Promote:` line as `Promote: <summary> → <spec>#<slug>` and
+leave the write to `specrune-finish-work` — a round that edits specs cannot be
+green. Never scan or extract the whole design, write session records or mem
+entries, or revisit archived tasks. If safety is unclear, prompt only; do not
 block finish or archive.
 
 **Code quality** — linter, type checker and tests pass; no debug logging left

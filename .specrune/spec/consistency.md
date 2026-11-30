@@ -89,7 +89,10 @@ node .agents/skills/specrune-update-spec/scripts/spec-check.mjs [--repo <path>] 
 
 - 目录不参与（子目录有自己的 `index.md`）；`index.md` 自身不参与。
 - 清单解析规则：`##` 二级标题开启的节，节标题含 `index` / `指南` / `guidelines` 或原文含
-  `文件清单` 才进收集态；只有以 `| [` 开头的表格行算条目。
+  `文件清单` 才进收集态；只有以 `| [` 开头的表格行算条目。因此层骨架
+  （`specrune-setup/assets/spec/layer-index.md`）的清单节标题必须带 `index`（现为
+  `## Index of files in this layer`）——下游整份照抄，标题一旦落空，index-ref 与孤儿检测
+  又会双双静默跳过。
 - 空清单意味着"这里没有权威"，不是"全都没收录"——否则一个刚建的空 `index.md` 会把整层报成孤儿。
 
 历史：当时的 `backend/index.md`（该层现已改名 `data/`）曾因为清单标题写的是「文件清单」而

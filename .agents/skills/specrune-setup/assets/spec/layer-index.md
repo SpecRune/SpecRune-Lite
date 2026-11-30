@@ -32,14 +32,15 @@ One constraint per heading; the heading ends in an anchor (`{#slug}`) so
 - Remove the temp file when the write fails. A leftover reads as corruption, and
   the atomic-write block above is why the temp file exists at all.
 
-## Files in this layer
+## Index of files in this layer
 
 One file until it stops fitting. Split after 16 KB, or when a second unrelated
 subject shows up — and delete first: most of the time what goes is worth more
 than what comes. Adding a file means adding a row here, and the row must
 **link** the file, not merely name it in backticks: the gate reads markdown
 links, so a backticked cell is not a row. Once this table has any row, a
-sibling file that no row links is reported as an `index-orphan`.
+sibling file that no row links is reported as an `index-orphan`. Keep the word
+`index` in this heading — the gate finds the inventory table by it.
 
 | File | Covers | Status |
 |------|--------|--------|

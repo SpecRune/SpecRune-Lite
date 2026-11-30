@@ -87,7 +87,7 @@ tasks/11-18-migrate-index
 这张表是**默认模板**的形状。项目可以改 `workflow.md` 的编号甚至阶段名——文件赢，表只在文件
 没说话时提供默认值（`specrune-next` 的 Step 3 原文如此）。
 
-**没有状态字段记录"走到第几步"。** 进度靠证据判断：`prd.md` 有没有六节、`design.md` 有没有
+**没有状态字段记录"走到第几步"。** 进度靠证据判断：`prd.md` 有没有七节、`design.md` 有没有
 备选方案节、manifest 是否非空、`review.md` 有没有通过轮、`task.json` 的 `status` 是什么。
 多一个 `step` 字段就多一处会与文件内容矛盾的地方，而文件本身已经足够判断；代价是每次都要读
 几个文件——比修复矛盾便宜。
@@ -98,7 +98,7 @@ tasks/11-18-migrate-index
 
 | 文件 | 何时写 | 承重结构 |
 |---|---|---|
-| `prd.md` | 每个任务都写 | 六节：Goal / Confirmed Facts / Requirements / Acceptance Criteria / Out of Scope / Open Questions。标题必须恰好是 `## Acceptance Criteria`（或 `## 验收标准`）与 `## Deliverables`（或 `## 交付物`）——拆分闸门只数这两个标题下的条目 |
+| `prd.md` | 每个任务都写 | 七节：Goal / Confirmed Facts / Requirements / Acceptance Criteria / Deliverables / Out of Scope / Open Questions。标题必须恰好是 `## Acceptance Criteria`（或 `## 验收标准`）与 `## Deliverables`（或 `## 交付物`）——拆分闸门只数这两个标题下的条目 |
 | `design.md` | 复杂任务 | 必须含 `## Alternatives considered`（或 `## 备选方案`）。从没写下被否掉的方案的设计只是描述，不是决定。有真实技术决策时必须写结构化决策摘要（选择、原因、代价/权衡、影响范围、重新评估条件）——它是受控提升的唯一输入（req:task-model#decision-summary-promotion） |
 | `implement.md` | 复杂任务 | 有序清单 + 验证命令 + 风险文件/回滚点 |
 | `implement.jsonl` / `check.jsonl` | 复杂任务；实现开始前要有真实条目 | 一行一个 JSON 对象 `{"file": ".specrune/spec/<layer>/index.md", "reason": "..."}`，只列规范与调研产物，不列源码路径 |
@@ -111,7 +111,7 @@ tasks/11-18-migrate-index
 
 ## 决策摘要的受控提升 {#decision-summary-promotion}
 
-任务 `design.md` 的结构化决策摘要（选择、原因、代价/权衡、影响范围、重新评估条件）才是提升候选的输入。review 只记录 `Promote: <summary> → <spec>#<slug>` 候选，写入归 finish-work：逐条检查跨任务、长期有效、可验证、当前仍有效四项条件；目标 spec、冲突结果和取代关系也必须明确。合格摘要通过既有 `specrune-update-spec` 流程以最小补丁写入现行 spec，并保留来源任务及 `取代：req:<file>#<slug>`；不安全或写入失败时只提示并保留任务记录，不阻断归档。不得复制或过滤整份 design、创建 ADR/decisions、写会话记录，或回溯已归档任务。
+任务 `design.md` 的结构化决策摘要（选择、原因、代价/权衡、影响范围、重新评估条件）才是提升候选的输入。review 只在该轮的 `Promote:` 行记录 `<summary> → <spec>#<slug>` 候选，写入归 finish-work：逐条检查跨任务、长期有效、可验证、当前仍有效四项条件；目标 spec、冲突结果和取代关系也必须明确。合格摘要通过既有 `specrune-update-spec` 流程以最小补丁写入现行 spec，并保留来源任务及 `取代：req:<file>#<slug>`；不安全或写入失败时只提示并保留任务记录，不阻断归档。不得复制或过滤整份 design、创建 ADR/decisions、写会话记录，或回溯已归档任务。
 
 ## 拆分 {#decomposition}
 

@@ -15,7 +15,7 @@ is unclear.
 Start with the session records (committed markdown, cheap, deterministic):
 
 ```bash
-rg -n '<token>' .specrune/sessions/
+rg -n '<token>' .specrune/sessions/ || true   # the directory may not exist yet
 ```
 
 Escalate to the conversation store only for reasoning. It is per-host, larger

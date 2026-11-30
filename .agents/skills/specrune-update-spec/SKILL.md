@@ -23,8 +23,9 @@ archive.
 When called from finish, process each structured summary independently:
 
 1. Read the target spec and run `rg -n '<decision token>' .specrune/spec/` and
-   `rg -n '<decision token>' .specrune/sessions/` before writing. Escalate to
-   the conversation store —
+   `rg -n '<decision token>' .specrune/sessions/ || true` before writing —
+   `.specrune/sessions/` may not exist yet, and `rg` then exits 2 with an IO
+   error instead of finding nothing. Escalate to the conversation store —
    `node <skills>/specrune-update-spec/scripts/mem.mjs search '<token>'` —
    only for reasoning, never as a gate; the specs and session records are the
    authority.
@@ -67,7 +68,8 @@ code. The required shape is in
    - Pull out the identifying tokens: command / flag / env key / path /
      function name, and the `{#slug}` you intend to use.
    - `rg -n '<token>' .specrune/spec/` — contracts in force now.
-   - `rg -n '<token>' .specrune/sessions/` — how it was decided before.
+   - `rg -n '<token>' .specrune/sessions/ || true` — how it was decided before
+     (the directory may not exist yet; `rg` then exits 2).
    - `node <skills>/specrune-update-spec/scripts/mem.mjs search '<token>'` — the original conversation
      behind a decision, when the session record is not enough. Read
      [references/recall.md](references/recall.md) before the first use: it
