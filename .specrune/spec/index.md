@@ -18,7 +18,7 @@
 ## 书写规则 {#index-rules}
 
 1. **先检索再写**：新契约前先 `rg -n '<关键token>' .specrune/spec/`，再
-   `rg -n '<关键token>' .specrune/sessions/`。同题同规＝重复（扩写或加指针），同题异规＝冲突
+   `rg -n '<关键token>' .specrune/sessions/ || true`。同题同规＝重复（扩写或加指针），同题异规＝冲突
    （先裁决再写），同词异题＝放行。判据见 req:write-time-conflict#write-time-contract。
 2. **一个主题一个块**：同一契约的现行描述只允许出现一处。第二处是缺陷，不是补充。
 3. **根目录写散文，子目录写约束**：根文件讨论"产品为什么这样"，可以描述别处的路径与形态；

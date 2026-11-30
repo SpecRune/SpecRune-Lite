@@ -99,8 +99,11 @@ anything a reader would otherwise have to rediscover from the diff.
 
 | 问题 | 去哪 | 命令 |
 |---|---|---|
-| 这次改动属于哪个任务、下次从哪接 | `.specrune/sessions/` | `rg -n '<token>' .specrune/sessions/` |
+| 这次改动属于哪个任务、下次从哪接 | `.specrune/sessions/` | `rg -n '<token>' .specrune/sessions/ || true` |
 | **别的会话**当初为什么这么决定、争论过什么 | 宿主的会话库 | `node .agents/skills/specrune-update-spec/scripts/mem.mjs search '<token>'` |
+
+第一行的 `|| true` 不是装饰：`.specrune/sessions/` 在首次收尾前不存在，`rg` 此时退出 2 并报
+IO error，按"没有记录"处理，不是"搜完了"。
 
 第二行是 pull 语义下唯一保留的"跨会话检索"能力，**只支持 OpenCode**：脚本读
 `$XDG_DATA_HOME/opencode/` 或 `~/.local/share/opencode/` 下最新的 `.db`（也可用 `OPENCODE_DB`

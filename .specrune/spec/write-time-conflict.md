@@ -24,7 +24,7 @@
 | 面 | 命令 | 找什么 |
 |---|---|---|
 | 当前契约 | `rg -n '<token>' .specrune/spec/` | 同一契约的现行描述 |
-| 历史裁决 | `rg -n '<token>' .specrune/sessions/` | 这个契约当初怎么定的（req:sessions#record-contract） |
+| 历史裁决 | `rg -n '<token>' .specrune/sessions/ || true` | 这个契约当初怎么定的（req:sessions#record-contract） |
 | 宿主对话全文 | `node .agents/skills/specrune-update-spec/scripts/mem.mjs search '<token>'` | 争论过程本身；**仅 OpenCode**，别的宿主没有这个入口（req:sessions#host-session-search） |
 
 前两层是确定源，永远先跑。第三层是可选升级：只有需要看"当时为什么不这么做"时才用它，
