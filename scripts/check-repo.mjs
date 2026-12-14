@@ -47,12 +47,18 @@ const problems = [];
 // (2026-12-14): 148531 B. Rounding before the text existed would have made the
 // task that introduces the audit mechanism fail its own gate.
 //
+// It was raised once more, to 155648, while the same parent task was still adding
+// text (the review Proof rule and the wrap-up discipline). The unit of a baseline
+// is one concentrated change, not one commit: setting it per commit produces a
+// ceiling that the next slice of the same change cannot fit. At the parent's
+// wrap-up the ceiling is re-measured and only goes down from there.
+//
 // 4 KiB rather than 1 KiB on purpose: the largest file is the workflow template
 // at 19425 B, and 1 KiB rounding would leave it 31 B of room — enough to make
 // every later edit impossible.
 
 const AGENT_TEXT_CLASSES = {
-  skills: { dirs: [SKILLS_DIR], perFile: 20480, total: 151552 },
+  skills: { dirs: [SKILLS_DIR], perFile: 20480, total: 155648 },
   spec: { dirs: [path.join(ROOT, '.specrune', 'spec')], perFile: 16384, total: 131072 },
   root: { dirs: [path.join(ROOT, 'AGENTS.md')], perFile: 4096, total: 4096 },
 };

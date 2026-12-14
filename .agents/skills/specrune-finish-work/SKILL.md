@@ -121,4 +121,17 @@ If the task has a parent, this may be the last child: when every sibling is
 `completed`, the parent can be finished the same way. Do not archive a parent
 while any child is open.
 
+## Where the wrap-up commits go
+
+All three commits — work, session record, `chore(task): archive …` — belong to
+the task branch and to its PR, before it merges. Two rules:
+
+- **Merging is the user's action.** Push the task branch and open the PR when the
+  project uses one; never `gh pr merge`, never merge into the base branch, never
+  push to base.
+- **Record and archive on the branch.** They are part of that PR; doing them on
+  the base branch after a merge bypasses review.
+
+No remote or no PR flow: skip the push, keep the commits on the task branch.
+
 Final commit order: work commit → session record → `chore(task): archive ...`.
