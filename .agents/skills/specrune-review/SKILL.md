@@ -31,22 +31,15 @@ If you are the dispatched check sub-agent:
 - Do not create, start, finish, or archive tasks; do not commit.
 - Do not edit specs. Report spec drift to the parent; the main session decides whether to load `specrune-update-spec`.
 - Fix mechanical and local issues in scope when your role allows edits; otherwise report them. For design or judgment calls, report the evidence and stop.
-- Follow "Review rounds and the ledger": read `review.md` first, verify old findings before new ones, report `Candidate: green|red` for the round, and never record the final `Verdict` or declare the task green or finished.
-- Load any additional skills named in your dispatch prompt, not only this role skill.
 - If the curated context is missing or incomplete, report it before task-dependent work.
-
-## Dispatch note
-
-The main session may have loaded other skills. They are not inherited
-automatically: name the ones the sub-agent needs in the dispatch prompt. The
-sub-agent loads its role skill and those named skills.
 
 ## Handing it over
 
 A check round buys exactly one thing a self-review cannot: a reader who did not
 write the code. Dispatch when the change is large enough that this is worth a
-round-trip; review inline otherwise. The assignment is short, and its last line is
-what keeps the verdict honest:
+round-trip; review inline otherwise. The sub-agent inherits none of your skills —
+name the ones it needs. The assignment is short, and its last line is what keeps
+the verdict honest:
 
 ```text
 Skill: specrune-review
@@ -83,6 +76,7 @@ earlier events. A finding's current status is its last event.
 Evidence: <reproducible fact, spec clause or acceptance criterion>
 - R1 open: ...
 - Fix1 fixed: ... (needs a fresh round)
+  Proof: mutation — broke src/foo.go:42, `login_test` red on "token != nil"; restored, diff unchanged
 - R2 verified: ...
 
 ### F2 · minor · src/bar.go:17
@@ -116,6 +110,13 @@ Rules:
 - **Status**: `open` → `fixed` (edited, not yet verified) → `verified` (a fresh
   round confirms it); or `rejected` / `deferred` with the reason recorded.
   `reopened` is `open` again. `fixed` is not closed.
+  **What "confirms it" means depends on the finding.** A blocker/major fix that
+  changes runtime behavior needs the fixer's `Proof:` line, with `file:line`: the
+  test went red for the expected reason before the fix, or the fixer broke the fix
+  afterwards and watched a test go red on an assertion (a red build does not
+  count). Without the line the finding stays `fixed`. Minor/nit and fixes with no
+  behavior to break (a rename, a comment, a help string, a spec sentence) are
+  settled by reading the diff. Steps: `references/mutation-proof.md`.
 - **A round is one fresh check, not one fix.** Fix records hang under the
   finding; they do not open a round.
 - **Promote candidates are not findings.** A round that finds one writes
@@ -134,8 +135,9 @@ Rules:
 ### Every round
 
 1. Read `review.md` first. Verify every `open` / `fixed` finding against the
-   current diff before looking for anything new: mark it `verified`, reopen it,
-   or carry it forward.
+   current diff before looking for anything new: settle it by the `Status` rule
+   above, reopen it, or carry it forward. A `Proof:` line is evidence to check,
+   not something the check re-performs.
 2. Then look for new findings under a fixed rubric. A finding must trace to
    (a) an acceptance criterion or requirement in `prd.md`, (b) a spec or guide
    in `check.jsonl`, or (c) the checklist in this skill. Anything else is at
@@ -161,10 +163,6 @@ A round is green only when all of these hold:
    confirms it and records the final `Verdict: green`. A check agent never
    records the final verdict and never declares the task green or finished.
 
-Only the main session records the final `Verdict` and decides the task is done.
-A check agent may declare a round red; it may report a green candidate when
-conditions 1-4 hold.
-
 Minor/nit may be deferred by the reviewer with a reason. Rejecting or deferring
 a blocker/major needs the user's agreement.
 
@@ -173,9 +171,10 @@ a blocker/major needs the user's agreement.
 The main session drives the loop: fresh check → fix → fresh check. The fix
 round is executed by the **implement** sub-agent. It reads the open findings in
 `review.md`, fixes them one by one, and appends a fix record under each
-(`Fix1 fixed: …`). It does not close findings — only the next fresh check can
-mark them `verified`. When the host has no implement sub-agent — or you are
-running single-agent — the main session executes the fix round itself.
+(`Fix1 fixed: …`) and, for a blocker/major fix that changes runtime behavior, the
+`Proof:` line (see `Status`). It does not close findings — only the next fresh
+check can mark them `verified`. When the host has no implement sub-agent — or you
+are running single-agent — the main session executes the fix round itself.
 
 ### Round cap
 
@@ -207,7 +206,6 @@ cat .specrune/.active-task
 cat .specrune/tasks/<task-dir>/prd.md
 rg --files .specrune/spec | sort
 cat .specrune/spec/<package>/<layer>/index.md
-cat .specrune/spec/guides/index.md   # only if it exists
 ```
 
 A dispatched check sub-agent uses the task path from its dispatch prompt or
@@ -223,17 +221,9 @@ Run the lint, type-check and test commands. Fix failures before going on.
 
 ### Decision promotion check
 
-For every structured decision summary in `design.md`, choose one outcome:
-promote to spec or keep it in the task record. Promote only when the rule is
-cross-task, long-lived, verifiable, and currently valid, and the target spec,
-conflict result, and supersedes relation are unambiguous. A one-off
-implementation detail, an unverified judgment, or a process-only explanation
-stays in the task record. When all conditions are clear, record the candidate
-on the round's `Promote:` line as `Promote: <summary> → <spec>#<slug>` and
-leave the write to `specrune-finish-work` — a round that edits specs cannot be
-green. Never scan or extract the whole design, write session records or mem
-entries, or revisit archived tasks. If safety is unclear, prompt only; do not
-block finish or archive.
+A round that finds a promotable rule records it on its `Promote:` line and never
+writes it — a round that edits specs cannot be green. Whether a summary qualifies,
+and what the four gates are: `references/promotion.md`.
 
 **Code quality** — linter, type checker and tests pass; no debug logging left
 in; no suppressed warnings or type-safety bypasses.
