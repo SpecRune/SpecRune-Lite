@@ -34,6 +34,8 @@ survived survived.
    is no `task list`; the directory tree is the list:
    `rg --files -g task.json .specrune/tasks`.
 5. Before editing, read the actual files — local content is authoritative.
+6. Writing new agent-facing prose (a skill, a spec page, a rule) →
+   `references/agent-text-budget.md`.
 
 ## Key rules
 

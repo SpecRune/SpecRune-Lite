@@ -12,8 +12,11 @@
 //   4. workflow templates are current — both the one copied into external
 //                                     projects and this repo's live copy carry
 //                                     neither of the CLI-era markers
+//   5. agent-facing text has shape  — budgets, placeholders, empty headings,
+//                                     absence self-reports, live line anchors
 //
 //   node scripts/check-repo.mjs [--verbose]
+//   node scripts/check-repo.mjs --self-test   # the checks' own counterexamples
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,6 +28,358 @@ const SPEC_CHECK = path.join(SKILLS_DIR, 'specrune-update-spec', 'scripts', 'spe
 const verbose = process.argv.includes('--verbose');
 
 const problems = [];
+
+// ---------------------------------------------------------------------------
+// Agent-facing text — the shape of what an agent reads
+// ---------------------------------------------------------------------------
+//
+// These checks are about the text itself; whether the references inside it
+// resolve is spec-check.mjs's job. Every rule here carries a counterexample in
+// `--self-test`: a sample it must catch and one it must let through. A check
+// that has never been red proves nothing.
+//
+// Ceilings are the measured size rounded up to the next 4 KiB, measured on LF
+// working trees (this repo keeps `core.autocrlf=false`). They only ever go down;
+// raising one needs a reason in the same change, or the ceiling becomes an
+// elastic band.
+//
+// The skills ceiling was measured *after* the prose-audit references landed
+// (2026-12-14): 148531 B. Rounding before the text existed would have made the
+// task that introduces the audit mechanism fail its own gate.
+//
+// It was raised once more, to 155648, while the same parent task was still adding
+// text (the review Proof rule and the wrap-up discipline). The unit of a baseline
+// is one concentrated change, not one commit: setting it per commit produces a
+// ceiling that the next slice of the same change cannot fit. At the parent's
+// wrap-up the ceiling is re-measured and only goes down from there.
+//
+// 4 KiB rather than 1 KiB on purpose: the largest file is the workflow template
+// at 19425 B, and 1 KiB rounding would leave it 31 B of room — enough to make
+// every later edit impossible.
+
+const AGENT_TEXT_CLASSES = {
+  skills: { dirs: [SKILLS_DIR], perFile: 20480, total: 155648 },
+  spec: { dirs: [path.join(ROOT, '.specrune', 'spec')], perFile: 16384, total: 131072 },
+  root: { dirs: [path.join(ROOT, 'AGENTS.md')], perFile: 4096, total: 4096 },
+};
+
+/** Markdown files under each path, as { rel, text }. Missing paths are skipped. */
+function classDocs(dirs) {
+  const out = [];
+  for (const dir of dirs) {
+    let stat;
+    try {
+      stat = fs.statSync(dir);
+    } catch {
+      continue;
+    }
+    if (!stat.isDirectory()) {
+      out.push({ rel: rel(dir), text: fs.readFileSync(dir, 'utf8') });
+      continue;
+    }
+    for (const file of walk(dir)) {
+      if (file.endsWith('.md')) out.push({ rel: rel(file), text: fs.readFileSync(file, 'utf8') });
+    }
+  }
+  return out;
+}
+
+/** A fenced-block marker line: it counts as body, but never as an item. */
+const FENCE_LINE = '\u0000';
+
+/**
+ * One line per input line: the line itself outside fences, FENCE_LINE for a
+ * fence marker, and '' for anything inside a fence. The three states matter —
+ * a fenced block is body for "is this heading empty" and not body for "is this
+ * an item that only says TODO".
+ */
+function bodyLines(text) {
+  const lines = text.split('\n');
+  const out = lines.map(() => '');
+  let char = '';
+  let len = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    let indent = 0;
+    while (indent < line.length && line[indent] === ' ') indent++;
+    // Four spaces of indent is an indented code block, not a fence. Reading it
+    // as one would swallow every line after it.
+    const trimmed = line.slice(indent);
+    const open = indent <= 3 ? /^(`{3,}|~{3,})(.*)$/.exec(trimmed) : null;
+    if (len > 0) {
+      if (open && open[1][0] === char && open[1].length >= len && open[2].trim() === '') {
+        char = '';
+        len = 0;
+        out[i] = FENCE_LINE;
+      }
+      continue;
+    }
+    if (open && !(open[1][0] === '`' && open[2].includes('`'))) {
+      char = open[1][0];
+      len = open[1].length;
+      out[i] = FENCE_LINE;
+      continue;
+    }
+    out[i] = line;
+  }
+  return out;
+}
+
+/** `## `..`#### ` → level, else 0. `# ` is a title, not a section. */
+function sectionLevel(line) {
+  for (let n = 2; n <= 4; n++) if (line.startsWith('#'.repeat(n) + ' ')) return n;
+  return 0;
+}
+
+const ITEM_PREFIX = /^\s*(?:[-*+]|>|\||\d+[.)])?\s*/;
+const PLACEHOLDER = /\b(TODO|TBD|FIXME)\b|待补充|待填写/;
+
+/** An item whose own text opens with a placeholder. Mentioning TODO mid-sentence is not one. */
+function placeholderProblems(text) {
+  const out = [];
+  const body = bodyLines(text);
+  for (let i = 0; i < body.length; i++) {
+    const line = body[i];
+    if (line === '' || line === FENCE_LINE) continue;
+    const rest = line.replace(ITEM_PREFIX, '');
+    const at = PLACEHOLDER.exec(rest);
+    if (at && at.index <= 2) out.push(`(第 ${i + 1} 行) 占位符条目 ${line.trim()}`);
+  }
+  return out;
+}
+
+/** A heading with no body before the next heading of the same or higher level. */
+function emptyHeadingProblems(text) {
+  const out = [];
+  const body = bodyLines(text);
+  for (let i = 0; i < body.length; i++) {
+    const line = body[i];
+    if (line === '' || line === FENCE_LINE) continue;
+    const head = /^(#{1,6})\s+(.*?)\s*$/.exec(line);
+    if (!head) continue;
+    let empty = true;
+    for (let j = i + 1; j < body.length; j++) {
+      const next = body[j];
+      if (next === '' || next.trim() === '') continue;
+      const nextHead = /^(#{1,6})\s+/.exec(next);
+      if (nextHead && nextHead[1].length <= head[1].length) break;
+      empty = false;
+      break;
+    }
+    if (empty) out.push(`(第 ${i + 1} 行) 空标题 ${head[2]}`);
+  }
+  return out;
+}
+
+const QUOTED = /"[^"\n]*"|「[^」\n]*」|`[^`\n]*`/g;
+const ABSENCE = /^(?:not yet (?:reviewed|checked)|to be (?:completed|filled|done)(?: later| in)?$|尚未(?:复核|实现))/i;
+
+/** An item that is itself a claim of absence. Quoted and fenced examples are exempt. */
+function absenceProblems(text) {
+  const out = [];
+  const body = bodyLines(text);
+  for (let i = 0; i < body.length; i++) {
+    const line = body[i];
+    if (line === '' || line === FENCE_LINE) continue;
+    const rest = line
+      .replace(QUOTED, '')
+      .replace(ITEM_PREFIX, '')
+      .trim()
+      .replace(/[。.；;，,：:]+$/, '');
+    if (ABSENCE.test(rest)) out.push(`(第 ${i + 1} 行) 缺席自述 ${line.trim()}`);
+  }
+  return out;
+}
+
+const ANCHOR_RE = /(^|[\s(（=|"'`])([\w./-]+\.[a-z0-9]+):(\d+(?:-\d+)*)/g;
+const ANCHOR_EXT = /\.(go|mjs|cjs|js|ts|tsx|json|md|yml|yaml|sh|ps1|py)$/;
+
+let repoFiles = null;
+
+/** Repository files with a known extension, as '/'-prefixed posix paths. */
+function repoFileIndex() {
+  const files = [];
+  const scan = (dir) => {
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (entry.isDirectory()) {
+        if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === 'dist') continue;
+        scan(path.join(dir, entry.name));
+      } else if (ANCHOR_EXT.test(entry.name)) {
+        files.push('/' + rel(path.join(dir, entry.name)));
+      }
+    }
+  };
+  scan(ROOT);
+  return files;
+}
+
+/** Does `base` name a file that exists here? Only then is a line number a live pointer. */
+function resolveRepoBase(base) {
+  if (repoFiles === null) repoFiles = repoFileIndex();
+  if (repoFiles.includes('/' + base)) return true;
+  return repoFiles.some((file) => file.endsWith('/' + base));
+}
+
+/**
+ * `file.go:123` pointing at a file that exists. Fenced blocks are scanned too:
+ * a line number inside an example rots exactly like one in prose. `path.go:123`
+ * (a made-up sample) is not reported — writers need somewhere to put examples.
+ */
+function liveAnchorProblems(text, resolve) {
+  const out = [];
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    for (const match of lines[i].matchAll(ANCHOR_RE)) {
+      if (!ANCHOR_EXT.test(match[2])) continue;
+      if (!resolve(match[2])) continue;
+      out.push(`(第 ${i + 1} 行) 裸行号 ${match[2]}:${match[3]}`);
+    }
+  }
+  return out;
+}
+
+function checkTextBudgets() {
+  for (const [name, group] of Object.entries(AGENT_TEXT_CLASSES)) {
+    const docs = classDocs(group.dirs);
+    // An empty group means the walker lost its target, not that the text is
+    // fine. A gate that silently skips is worse than no gate.
+    if (docs.length === 0) {
+      problems.push(`${name} 组一个文件都没读到（${group.dirs.map((d) => rel(d)).join(', ')}）——棘轮必须失败而不是跳过`);
+      continue;
+    }
+    let total = 0;
+    for (const doc of docs) {
+      // Normalize line endings before measuring: the ceiling must not depend on
+      // whether this clone checked the files out with CRLF.
+      const bytes = Buffer.byteLength(doc.text.replace(/\r\n/g, '\n'), 'utf8');
+      total += bytes;
+      if (bytes > group.perFile) {
+        problems.push(`${doc.rel}: ${bytes} 字节，超出 ${name} 组单文件上限 ${group.perFile}`);
+      }
+    }
+    if (total > group.total) {
+      problems.push(`${name} 组合计 ${total} 字节，超出上限 ${group.total}`);
+    }
+  }
+}
+
+function checkPlaceholders() {
+  for (const doc of allAgentDocs()) {
+    for (const p of placeholderProblems(doc.text)) problems.push(`${doc.rel}: ${p}`);
+    for (const p of emptyHeadingProblems(doc.text)) problems.push(`${doc.rel}: ${p}`);
+  }
+}
+
+function checkAbsenceReports() {
+  for (const doc of allAgentDocs()) {
+    for (const p of absenceProblems(doc.text)) problems.push(`${doc.rel}: ${p}`);
+  }
+}
+
+function checkLiveLineAnchors() {
+  for (const doc of allAgentDocs()) {
+    for (const p of liveAnchorProblems(doc.text, resolveRepoBase)) problems.push(`${doc.rel}: ${p}`);
+  }
+}
+
+// Paths that exist only in the repository that maintains the skills. The skill
+// tree is shipped to other projects as-is, so naming one of these sends a
+// downstream agent looking for a file that is not there. Keep the list short:
+// every entry is a claim that no installed project can have the path.
+const BUNDLE_ONLY_PATHS = ['scripts/check-repo.mjs'];
+
+function bundlePathProblems(text) {
+  const out = [];
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    for (const token of BUNDLE_ONLY_PATHS) {
+      if (lines[i].includes(token)) out.push(`(第 ${i + 1} 行) 点名本仓库独有路径 ${token}`);
+    }
+  }
+  return out;
+}
+
+function checkBundlePaths() {
+  for (const doc of classDocs([SKILLS_DIR])) {
+    for (const p of bundlePathProblems(doc.text)) problems.push(`${doc.rel}: ${p}`);
+  }
+}
+
+/** Every file the text checks read: all classes, deduplicated by path. */
+function allAgentDocs() {
+  const seen = new Set();
+  const out = [];
+  for (const group of Object.values(AGENT_TEXT_CLASSES)) {
+    for (const doc of classDocs(group.dirs)) {
+      if (seen.has(doc.rel)) continue;
+      seen.add(doc.rel);
+      out.push(doc);
+    }
+  }
+  return out;
+}
+
+/**
+ * The checks' own counterexamples. Each rule must catch one sample and let
+ * another through; a rule that passes both is not a rule. Returns a list of
+ * failures, empty when everything behaved.
+ */
+function selfTest() {
+  const failures = [];
+
+  const wants = (name, got, want) => {
+    if (!got.some((g) => g.includes(want))) {
+      failures.push(`${name}: 应抓到 ${JSON.stringify(want)}，实际 ${JSON.stringify(got)}`);
+    }
+  };
+  const quiet = (name, got) => {
+    if (got.length > 0) failures.push(`${name}: 应放过，实际 ${JSON.stringify(got)}`);
+  };
+  const exactly = (name, got, n) => {
+    if (got.length !== n) failures.push(`${name}: 应有 ${n} 条，实际 ${got.length}：${JSON.stringify(got)}`);
+  };
+
+  wants('占位符/TODO 条目', placeholderProblems('# A\n\n- TODO\n'), '占位符条目');
+  wants('占位符/表格里的 TBD', placeholderProblems('# A\n\n| x |\n| --- |\n| TBD |\n'), '占位符条目');
+  wants('占位符/中文', placeholderProblems('# A\n\n1. 待补充\n'), '占位符条目');
+  quiet('占位符/句中提到', placeholderProblems('# A\n\nstatus (TODO / DONE). "Add more tests" is not an action.\n- No placeholders, empty headings or "TODO: fill this in".\n'));
+  quiet('占位符/围栏内', placeholderProblems('# A\n\n```text\nTODO\n```\n'));
+
+  wants('空标题/文末', emptyHeadingProblems('# A\n\n正文\n\n## B\n'), '空标题 B');
+  wants('空标题/同级紧挨', emptyHeadingProblems('# A\n\n## B\n## C\n\n正文\n'), '空标题 B');
+  quiet('空标题/总标题下接小节', emptyHeadingProblems('# A\n## B\n\n正文\n'));
+  quiet('空标题/围栏算正文', emptyHeadingProblems('## B\n\n```bash\ngit status\n```\n'));
+
+  wants('缺席/英文', absenceProblems('## A\n\nnot yet reviewed\n'), '缺席自述');
+  wants('缺席/中文', absenceProblems('## A\n\n尚未复核\n'), '缺席自述');
+  wants('缺席/条目', absenceProblems('## A\n\n- to be filled later\n'), '缺席自述');
+  quiet('缺席/引号内的反例', absenceProblems('# A\n\n- Self-reports of absence ("not yet reviewed", "to be filled"). State what you verified.\n'));
+  quiet('缺席/中文引号', absenceProblems('# A\n\n- 禁「尚未复核」，只写实测结果\n'));
+  quiet('缺席/围栏内', absenceProblems('## A\n\n```text\nnot yet reviewed\n```\n'));
+  quiet('缺席/跨行引号', absenceProblems('## A\n\n- Self-reports of absence ("not yet\n  reviewed", "to be filled") are not contracts.\n'));
+  quiet('缺席/状态流转', absenceProblems('## A\n  `open` → `fixed` (edited, not yet verified) → `verified`.\n'));
+
+  const yes = (base) => base !== 'path.go';
+  wants('裸行号/正文', liveAnchorProblems('正文 `internal/cli/task.go:17`。\n', yes), 'internal/cli/task.go:17');
+  wants('裸行号/围栏内', liveAnchorProblems('```go\nResolveActiveTask(root) // cli/context.go:461\n```\n', yes), 'cli/context.go:461');
+  quiet('裸行号/示例路径', liveAnchorProblems('示例 `path.go:123`。\n', yes));
+  quiet('裸行号/端口', liveAnchorProblems('监听 `localhost:8080`。\n', yes));
+  quiet('裸行号/基路径不存在', liveAnchorProblems('正文 `internal/cli/task.go:17`。\n', () => false));
+
+  wants('下发面/本仓库路径', bundlePathProblems('见 `scripts/check-repo.mjs`。\n'), '本仓库独有路径');
+  quiet('下发面/别的脚本', bundlePathProblems('见 `scripts/build.mjs`。\n'));
+
+  wants('围栏/缩进四格不开启围栏', placeholderProblems('    ```\n- TODO\n'), '占位符条目');
+
+  return failures;
+}
+
 
 function walk(dir) {
   const out = [];
@@ -153,10 +508,26 @@ function runSpecCheck() {
   return output;
 }
 
+if (process.argv.includes('--self-test')) {
+  const failures = selfTest();
+  if (failures.length > 0) {
+    for (const failure of failures) process.stderr.write(`✗ ${failure}\n`);
+    process.stderr.write(`\n${failures.length} self-test failure(s)\n`);
+    process.exit(1);
+  }
+  process.stdout.write('ok — self-test: every rule caught its sample and let the clean one through\n');
+  process.exit(0);
+}
+
 checkSkills();
 checkLinks();
 checkCliSurface();
 checkWorkflowTemplates();
+checkTextBudgets();
+checkPlaceholders();
+checkAbsenceReports();
+checkLiveLineAnchors();
+checkBundlePaths();
 const specSummary = runSpecCheck();
 
 if (problems.length > 0) {
@@ -166,5 +537,5 @@ if (problems.length > 0) {
 }
 
 const skillCount = fs.readdirSync(SKILLS_DIR, { withFileTypes: true }).filter((e) => e.isDirectory()).length;
-process.stdout.write(`ok — ${skillCount} skills, links resolve, no stale CLI surface, workflow templates current\n`);
+process.stdout.write(`ok — ${skillCount} skills, links resolve, no stale CLI surface, workflow templates current, agent text in shape\n`);
 if (specSummary) process.stdout.write(`${specSummary}\n`);

@@ -1,0 +1,3 @@
+{"file": ".specrune/spec/consistency.md", "reason": "核对技能格式门禁的项数、判据与理由是否与脚本实际行为一致"}
+{"file": ".specrune/spec/scope.md", "reason": "确认新闸门没有越界成产品的一部分：req:scope#not-in-scope 明确删掉了 assert 求值器一类的旧形态"}
+{"file": ".specrune/spec/architecture.md", "reason": "确认新增的机器检查只落在本仓库层，没有被写成下游项目必须依赖的东西"}

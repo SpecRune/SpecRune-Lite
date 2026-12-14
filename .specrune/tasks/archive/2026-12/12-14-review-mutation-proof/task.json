@@ -1,0 +1,25 @@
+{
+  "id": "12-14-review-mutation-proof",
+  "name": "12-14-review-mutation-proof",
+  "title": "review 的 verified 需要修复方的变异证明",
+  "description": "把上游「测试绿着不等于修好了」的教训落成 review 的 Status 规则：改变运行时行为的 blocker/major，verified 之前要有 Proof 行与还原纪律。",
+  "status": "completed",
+  "priority": "P2",
+  "creator": "Jia Sui",
+  "assignee": "Jia Sui",
+  "createdAt": "2026-12-14",
+  "completedAt": "2026-12-14",
+  "branch": "feat/12-14-agent-text-discipline",
+  "parent": "12-14-absorb-upstream-text-discipline",
+  "children": [],
+  "depends_on": [
+    "12-14-agent-text-gate"
+  ],
+  "decompose_reason": null,
+  "relatedFiles": [
+    ".agents/skills/specrune-review/SKILL.md",
+    ".agents/skills/specrune-review/references/mutation-proof.md",
+    ".agents/skills/specrune-review/references/promotion.md"
+  ],
+  "notes": null
+}

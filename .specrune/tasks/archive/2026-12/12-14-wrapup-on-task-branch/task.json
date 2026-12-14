@@ -1,0 +1,25 @@
+{
+  "id": "12-14-wrapup-on-task-branch",
+  "name": "12-14-wrapup-on-task-branch",
+  "title": "收尾提交落在任务分支上，合并归人",
+  "description": "把上游「收尾三笔提交属于任务的那条 PR」的纪律落进 workflow 模板与 finish-work：合并是人的动作，记录与归档在合并前、在任务分支上完成。",
+  "status": "completed",
+  "priority": "P2",
+  "creator": "Jia Sui",
+  "assignee": "Jia Sui",
+  "createdAt": "2026-12-14",
+  "completedAt": "2026-12-14",
+  "branch": "feat/12-14-agent-text-discipline",
+  "parent": "12-14-absorb-upstream-text-discipline",
+  "children": [],
+  "depends_on": [
+    "12-14-agent-text-gate"
+  ],
+  "decompose_reason": null,
+  "relatedFiles": [
+    ".agents/skills/specrune-setup/assets/workflow.md",
+    ".specrune/workflow.md",
+    ".agents/skills/specrune-finish-work/SKILL.md"
+  ],
+  "notes": null
+}

@@ -1,0 +1,26 @@
+{
+  "id": "12-14-agent-text-gate",
+  "name": "12-14-agent-text-gate",
+  "title": "文本纪律：机器闸门、文本预算与写入闸门",
+  "description": "把上游实证出的三条文本结论落成 Lite 的机器检查与写作闸门：check-repo.mjs 五条新检查、两份 references、update-spec 与 spec-health 的写入侧约束。",
+  "status": "completed",
+  "priority": "P2",
+  "creator": "Jia Sui",
+  "assignee": "Jia Sui",
+  "createdAt": "2026-12-14",
+  "completedAt": "2026-12-14",
+  "branch": "feat/12-14-agent-text-discipline",
+  "parent": "12-14-absorb-upstream-text-discipline",
+  "children": [],
+  "depends_on": [],
+  "decompose_reason": null,
+  "relatedFiles": [
+    "scripts/check-repo.mjs",
+    ".agents/skills/specrune-meta/references/agent-text-budget.md",
+    ".agents/skills/specrune-spec-health/references/prose-audit.md",
+    ".agents/skills/specrune-update-spec/SKILL.md",
+    ".agents/skills/specrune-spec-health/SKILL.md",
+    ".specrune/spec/consistency.md"
+  ],
+  "notes": null
+}

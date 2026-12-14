@@ -52,12 +52,19 @@ with no gate behind them. A path reference is checked on every run; a
 transcription is checked by nobody. This skill has no assertion fence to park a
 symbol name in, so no exception applies here.
 
+**A rule a check can decide is not spec prose.** Before writing a rule, ask
+whether a script, a linter or a test could decide it. If one could, land the
+check first and watch it go red on a deliberate violation — a check that has
+never failed proves nothing. The block then keeps only what the check cannot
+carry: why the rule exists, when to relax it, and one line pointing at the check
+by path or command. A sentence that restates what a check already decides is the
+next stale assertion.
+
 A block is worth writing when the change leaves a rule that outlives it — a new
 or changed command or API promise, a cross-layer request/response contract, a
 schema or migration rule, or infra wiring whose constraint is invisible in the
 code. The required shape is in
 [references/code-spec-shape.md](references/code-spec-shape.md).
-
 ## Process
 
 1. **Name what you learned** — the fact, what it prevents, where it belongs.

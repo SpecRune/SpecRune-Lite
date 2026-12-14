@@ -393,7 +393,9 @@ layer a correction on top of a wrong shape — the result reads as intentional.
 
 ## Phase 3: Finish
 
-Verify, update the specs the change made stale, commit, then record and archive.
+Verify, update the specs the change made stale, commit, open the PR, then record
+and archive — all on the task branch, before it merges. Merging is the human's
+call.
 
 #### 3.1 Debug retrospective `[on demand]`
 
@@ -411,14 +413,10 @@ before editing it: a duplicate section is worse than a missing one.
 Skip this when the change introduces nothing new. Updating specs for a typo fix
 makes the real changes harder to find.
 
-Before the mechanical gate, handle each structured decision summary — including
-the `Promote:` candidates recorded in `review.md`: promote only a cross-task,
-long-lived, verifiable, currently valid rule with a clear target spec, conflict
-result and supersedes relation; otherwise keep it in the task record and prompt.
-Auto-write only that summary, preserve the source task and `取代：req:<file>#<slug>`
-when replacing a contract, never scan or extract the whole design, and never
-write session records. A failed or ambiguous promotion is reported and does not
-block the archive.
+Before the mechanical gate, handle each structured decision summary and the
+`Promote:` candidates recorded in `review.md` — `specrune-update-spec` carries
+the four gates and the write rules. A failed or ambiguous promotion is reported
+and does not block the archive.
 
 Then run the mechanical gate:
 
@@ -433,15 +431,21 @@ say so — do not skip the gate silently.
 It proves references point at things that exist. It does not judge whether they
 are right — that is `specrune-spec-health`, on demand, never a gate.
 
-#### 3.3 Commit `[required · once]`
+#### 3.3 Commit and open the PR `[required · once]`
 
 Commit the code and the spec updates together. A spec change without the code it
 describes cannot be reviewed.
 
+Then push the task branch and open the PR (`Closes #<issue>` in the body when the
+task is tracked online). Stop there: **merging is the user's action.** Do not run
+`gh pr merge`, do not merge into the base branch, and never push to base. No
+remote or no PR flow? Skip this half and keep the commit on the task branch.
+
 #### 3.4 Record the session and archive `[required · once]`
 
 Load `specrune-finish-work`. Verify every acceptance criterion in `prd.md` first;
-the record claims what happened.
+the record claims what happened. Record and archive on the task branch, **before
+the PR merges**: those commits belong to this PR, not to two patches after it.
 
 Then, in this order — the record reads `task:` from the pointer, and archiving
 clears it:

@@ -1,0 +1,4 @@
+{"file": ".specrune/spec/consistency.md", "reason": "技能格式门禁的现行五项契约；新增检查必须同步这一页，且它写明了为什么本仓库门禁与产品脚本分属两层"}
+{"file": ".specrune/spec/architecture.md", "reason": "三层职责与发行物：哪些东西随技能下发、哪些属于本仓库，决定新检查放进 check-repo.mjs 而不是 spec-check.mjs"}
+{"file": ".specrune/spec/spec-health.md", "reason": "现有两个只报告指标的口径（退役块预算、树体积）；新指标要与它同形：只报告、不影响退出码的写在 skill 里，影响退出码的才进闸门"}
+{"file": ".specrune/spec/data/disk-format.md", "reason": "workflow.md 形状与技能目录落点；Taskfile 与模板改动前先确认磁盘契约"}
