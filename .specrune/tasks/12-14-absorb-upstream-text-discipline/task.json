@@ -1,0 +1,23 @@
+{
+  "id": "12-14-absorb-upstream-text-discipline",
+  "name": "12-14-absorb-upstream-text-discipline",
+  "title": "吸收 SpecRune 11-28 之后的技能层变更",
+  "description": "把上游这半个月在文本纪律、评审证明与收尾纪律上的三项改动落到 Lite；父任务只跟踪进度，不写自己的产物。",
+  "status": "in_progress",
+  "priority": "P2",
+  "creator": "Jia Sui",
+  "assignee": "Jia Sui",
+  "createdAt": "2026-12-14",
+  "completedAt": null,
+  "branch": "feat/12-14-agent-text-discipline",
+  "parent": null,
+  "children": [
+    "12-14-agent-text-gate",
+    "12-14-review-mutation-proof",
+    "12-14-wrapup-on-task-branch"
+  ],
+  "depends_on": [],
+  "decompose_reason": null,
+  "relatedFiles": [],
+  "notes": null
+}

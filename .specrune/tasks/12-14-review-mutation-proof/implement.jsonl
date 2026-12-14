@@ -1,0 +1,3 @@
+{"file": ".specrune/spec/task-model.md", "reason": "决策摘要受控提升的判据与 review 的 Promote 行契约；搬进 promotion.md 时不能丢任何一条"}
+{"file": ".specrune/spec/architecture.md", "reason": "三层职责与按需加载：规则本体进 SKILL.md、细则进 references 的分工依据"}
+{"file": ".specrune/spec/consistency.md", "reason": "技能格式门禁的现行项数与体积上限；改完 SKILL.md 必须仍通过"}
