@@ -12,11 +12,18 @@ tasks:
       - task: check
 
   check:
-    desc: 仓库门禁：技能 frontmatter / 技能内链接 / 无残留 CLI 命令 / 规格引用
+    desc: 仓库门禁：技能 frontmatter / 链接 / 无残留 CLI / 规格引用 / agent 文本形状
     # 这一个命令就是 CI 唯一跑的东西。清单只写在这里，ci.yml 调本任务，
     # 复制清单正是过去「本地绿、CI 红」的成因。
+    # 先跑 self-test：检查自己站不住的时候，后面那条绿是没有意义的。
     cmds:
+      - node scripts/check-repo.mjs --self-test
       - node scripts/check-repo.mjs
+
+  self-test:
+    desc: 只跑检查自身的反例（每条规则一抓一放）
+    cmds:
+      - node scripts/check-repo.mjs --self-test
 
   spec:
     desc: 只看规格树：悬空引用、未收录文件、重复锚点、退役块占比

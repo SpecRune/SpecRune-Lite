@@ -169,7 +169,7 @@ token 过滤宁漏报不误报：含空格 / 通配 / `..` / `|` / 引号 / 括�
 ### 技能格式门禁 {#skill-format-gate}
 
 规格引用只是半个门禁。另一半在 `scripts/check-repo.mjs`（`task check`，本仓库的 CI 入口）。
-它检查 12 个 skill 自身的形状，五项：
+它检查 12 个 skill 自身的形状，十一项：
 
 1. 每个 `specrune-*` 目录都有 `SKILL.md`，frontmatter 的 `name` 等于目录名。
 2. `description` 非空且不超过 1024 字节——超了模型侧的注册会截断，截断后的描述可能不再说明
@@ -178,6 +178,14 @@ token 过滤宁漏报不误报：含空格 / 通配 / `..` / `|` / 引号 / 括�
 4. 正文不再出现 `specrune <子命令>`：CLI 已不存在，提到它就是错的。
 5. 两份 workflow 模板（`specrune-setup/assets/workflow.md` 与本仓 `.specrune/workflow.md`）
    都不含 CLI 时代指纹：`specrune <子命令>` 与 `[workflow-state:...]`。
+6. 体积棘轮：`.agents/skills/`、`.specrune/spec/`、`AGENTS.md` 三组各自的单文件与总量上限。
+7. 占位符条目：条目本身以 `TODO`/`TBD`/`FIXME`/`待补充`/`待填写` 开头。
+8. 空标题：标题与下一个同级或更高级标题之间没有正文。
+9. 缺席自述：条目本身是「not yet reviewed / to be filled / 尚未复核」，引号与围栏内不算。
+10. 裸行号：文件名后跟行号（冒号形式）且基路径在仓库里真实存在；围栏内同样扫，因为示例里的行号
+    与散文里的一样会腐。
+11. 下发面路径：技能文本不得点名只存在于本仓库的路径。技能是整份下发给下游的，点名它会让下游
+    agent 去找一个不存在的文件。
 
 第四项看着像洁癖，实际是最容易退化的地方——重写 skill 时复制旧句子，会带进一条"照抄就失败"
 的命令，而读者（Agent）会真的去执行它。
@@ -186,6 +194,20 @@ token 过滤宁漏报不误报：含空格 / 通配 / `..` / `|` / 引号 / 括�
 唯一副本（req:architecture#data-contract），它一旦带上 CLI 命令，那个项目的 Agent 就会先判定
 要装二进制、再判定工作流不可用，而本仓自己的检查当时看不到——旧门禁只扫 `.agents/skills`，
 `workflow.md` 不在扫程里（req:data/disk-format#workflow-shape）。
+
+**6–11 为什么不进 `spec-check.mjs`。** 那个脚本随技能下发，下游项目拿到的是同一份；而在下游项目里
+`specrune-*` skill 是整份替换的副本，重装即覆盖（req:architecture#distribution）。在副本上查它的
+文本，等于给一份会被覆盖的文件立规矩。所以文本形状只属于本仓库门禁这一层
+（req:architecture#layers），产品脚本继续只负责引用能不能解析。
+
+**体积上限只许下调。** 基线是落地当天的实测值向上取整到 4 KiB（skills 148531 → 151552，spec
+128099 → 131072，`AGENTS.md` 4096）。基线定在本次文本全部落地之后量一次，不是改动之前——否则引入
+机制的这次改动会死于自己的闸门。取整粒度是 4 KiB 而不是 1 KiB：最大文件是 workflow 模板 19425 B，
+1 KiB 粒度只留 31 B 余量，等于用一条刚好的上限把后续改动全部判死刑。上调必须带理由。
+
+**每条检查都带反例。** `node scripts/check-repo.mjs --self-test` 跑一组内联夹具，每条规则至少
+一个必须抓到、一个必须放过的样本。检查自己退化了，后面的绿是没有意义的——所以 `task check` 先跑
+self-test，再跑仓库检查。
 
 这个脚本属于本仓库，不是产品的一部分（req:architecture#layers）：外部项目没有它也能用 SpecRune。
 
