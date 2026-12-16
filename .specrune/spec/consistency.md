@@ -169,7 +169,7 @@ token 过滤宁漏报不误报：含空格 / 通配 / `..` / `|` / 引号 / 括�
 ### 技能格式门禁 {#skill-format-gate}
 
 规格引用只是半个门禁。另一半在 `scripts/check-repo.mjs`（`task check`，本仓库的 CI 入口）。
-它检查 12 个 skill 自身的形状，十一项：
+它检查 12 个 skill 自身的形状，十二项：
 
 1. 每个 `specrune-*` 目录都有 `SKILL.md`，frontmatter 的 `name` 等于目录名。
 2. `description` 非空且不超过 1024 字节——超了模型侧的注册会截断，截断后的描述可能不再说明
@@ -186,6 +186,8 @@ token 过滤宁漏报不误报：含空格 / 通配 / `..` / `|` / 引号 / 括�
     与散文里的一样会腐。
 11. 下发面路径：技能文本不得点名只存在于本仓库的路径。技能是整份下发给下游的，点名它会让下游
     agent 去找一个不存在的文件。
+12. 受保护小节：两份 workflow 的 `Core Principles` 与 `Phase 3: Finish` 两节逐行一致；`The data
+    layer` 允许本仓差异。
 
 第四项看着像洁癖，实际是最容易退化的地方——重写 skill 时复制旧句子，会带进一条"照抄就失败"
 的命令，而读者（Agent）会真的去执行它。
@@ -195,7 +197,7 @@ token 过滤宁漏报不误报：含空格 / 通配 / `..` / `|` / 引号 / 括�
 要装二进制、再判定工作流不可用，而本仓自己的检查当时看不到——旧门禁只扫 `.agents/skills`，
 `workflow.md` 不在扫程里（req:data/disk-format#workflow-shape）。
 
-**6–11 为什么不进 `spec-check.mjs`。** 那个脚本随技能下发，下游项目拿到的是同一份；而在下游项目里
+**6–12 为什么不进 `spec-check.mjs`。** 那个脚本随技能下发，下游项目拿到的是同一份；而在下游项目里
 `specrune-*` skill 是整份替换的副本，重装即覆盖（req:architecture#distribution）。在副本上查它的
 文本，等于给一份会被覆盖的文件立规矩。所以文本形状只属于本仓库门禁这一层
 （req:architecture#layers），产品脚本继续只负责引用能不能解析。
