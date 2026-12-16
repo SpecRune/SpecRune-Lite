@@ -47,8 +47,8 @@ anything a reader would otherwise have to rediscover from the diff.
 
 ### Testing
 
-- [OK] `node .agents/skills/specrune-update-spec/scripts/spec-check.mjs`
-- [FAILED] `node scripts/check-repo.mjs` — a skill link did not resolve
+- `node .agents/skills/specrune-update-spec/scripts/spec-check.mjs`
+- `未验证：<what was not checked>` — <reason>
 
 ### Next Steps
 
@@ -78,8 +78,9 @@ anything a reader would otherwise have to rediscover from the diff.
 固定顺序：`### Git Commits`、`### Summary`、`### Main Changes`、`### Testing`、`### Next Steps`。
 
 - 前两节必写；`### Git Commits` 没有提交时写一行 `No commits — planning session`。
-- `### Testing` 的条目用 `- [OK] ` / `- [FAILED] ` 前缀——将来检索"哪次改动没测过"时，这两个前缀
-  是唯一的机械线索。
+- `### Testing` 的条目原样写：跑过的写命令与它证明了什么；没跑的把未验证明写出来和原因。
+  不统一加 `[OK] ` 前缀——自动前缀会把「没跑」也标成通过，六个月后分不清。老记录里的
+  `[OK] ` / `[FAILED] ` 前缀是旧约定的产物，读侧不依赖、不回填。
 - `### Next Steps` 写具体的下一个动作，不写主题；列几条，第一条就是下次会浮出来的。老记录没有这一节
   是正常的，不回填。
 

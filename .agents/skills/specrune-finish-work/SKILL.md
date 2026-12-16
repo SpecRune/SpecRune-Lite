@@ -50,7 +50,8 @@ not block finish or archive.
 
 Verify every acceptance criterion in `prd.md` first — the summary claims what
 happened, and an unverified claim in a session record is indistinguishable from
-a verified one six months later.
+a verified one six months later. Claim only checks you ran; an unverified
+criterion is recorded as unverified with the reason.
 
 Write `.specrune/sessions/<UTC YYYYMMDDTHHMMSS>-<4hex>.md`:
 
@@ -85,8 +86,9 @@ anything a reader would otherwise have to rediscover from the diff.
 
 ### Testing
 
-- [OK] `npm test`
-- [OK] `node <skills>/specrune-update-spec/scripts/spec-check.mjs`
+- `npm test` — what it proved
+- `node <skills>/specrune-update-spec/scripts/spec-check.mjs`
+- `未验证：<what was not checked> — <reason>`
 
 ### Next Steps
 

@@ -12,6 +12,9 @@ is unclear.
 | What did we decide, and **why**? | the host's conversation store |
 | What rule does the team follow? | `.specrune/spec/` — neither source is normative |
 
+Project files outrank memory: on conflict follow the project file and say the
+memory is stale. A project's facts stay in that project's files.
+
 Start with the session records (committed markdown, cheap, deterministic):
 
 ```bash
