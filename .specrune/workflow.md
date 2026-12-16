@@ -36,6 +36,14 @@ you actually read the files, not which binary did the reading.
 5. **Files are the state.** Anything not written under `.specrune/` did not
    happen. A decision that stays in the conversation is gone at the next
    compaction.
+6. **User instructions win; conflicts get surfaced.** An explicit user
+   instruction outranks a task's acceptance criteria, which outrank project
+   conventions. When an instruction conflicts with a spec, say so and update the
+   spec — never violate one silently.
+7. **Destructive actions are confirmed.** Deleting or bulk-renaming files,
+   overwriting work you did not create, rewriting git history, force-pushing, or
+   changing production configuration: state the impact and get the user's
+   agreement first. Automatic commits the workflow itself requires are exempt.
 
 ## The data layer
 
@@ -167,7 +175,8 @@ Two or three sentences: what changed and why.
 
 ### Testing
 
-- [OK] `<the command you ran>` — what it proved
+- `<the command you ran>` — what it proved
+- `未验证：<what was not checked> — <reason>`
 
 ### Next Steps
 

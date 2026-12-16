@@ -1,0 +1,25 @@
+{
+  "id": "12-16-absorb-upstream-discipline",
+  "name": "12-16-absorb-upstream-discipline",
+  "title": "吸收上游 workflow 纪律与 Testing 条目去前缀",
+  "description": "同步 SpecRune bbd88914：两份 workflow 加用户优先与破坏性操作确认、finish-work 只声称跑过的验证、recall 项目文件优先于记忆，并按用户裁定去掉 Testing 条目的 [OK]/[FAILED] 前缀。",
+  "status": "in_progress",
+  "priority": "P2",
+  "creator": "Jia Sui",
+  "assignee": "Jia Sui",
+  "createdAt": "2026-12-16",
+  "completedAt": null,
+  "branch": "feat/12-16-absorb-upstream-discipline",
+  "parent": null,
+  "children": [],
+  "depends_on": [],
+  "decompose_reason": null,
+  "relatedFiles": [
+    ".agents/skills/specrune-setup/assets/workflow.md",
+    ".specrune/workflow.md",
+    ".agents/skills/specrune-finish-work/SKILL.md",
+    ".agents/skills/specrune-update-spec/references/recall.md",
+    ".specrune/spec/sessions.md"
+  ],
+  "notes": null
+}
