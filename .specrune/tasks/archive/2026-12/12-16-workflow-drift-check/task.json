@@ -1,0 +1,22 @@
+{
+  "id": "12-16-workflow-drift-check",
+  "name": "12-16-workflow-drift-check",
+  "title": "两份 workflow 的受保护小节加机械一致性检查",
+  "description": "补上 12-16-absorb-upstream-discipline 评审留下的 F1：check-repo.mjs 比对下发模板与本仓 workflow 副本的 Core Principles 与 Phase 3 两节，带 self-test 反例。",
+  "status": "completed",
+  "priority": "P2",
+  "creator": "Jia Sui",
+  "assignee": "Jia Sui",
+  "createdAt": "2026-12-16",
+  "completedAt": "2026-12-16",
+  "branch": "feat/12-16-workflow-drift-check",
+  "parent": null,
+  "children": [],
+  "depends_on": [],
+  "decompose_reason": null,
+  "relatedFiles": [
+    "scripts/check-repo.mjs",
+    ".specrune/spec/consistency.md"
+  ],
+  "notes": null
+}

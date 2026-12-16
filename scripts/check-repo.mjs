@@ -11,7 +11,8 @@
 //                                     longer exists
 //   4. workflow templates are current — both the one copied into external
 //                                     projects and this repo's live copy carry
-//                                     neither of the CLI-era markers
+//                                     neither of the CLI-era markers, and their
+//                                     Core Principles / Phase 3 sections match
 //   5. agent-facing text has shape  — budgets, placeholders, empty headings,
 //                                     absence self-reports, live line anchors
 //
@@ -375,6 +376,14 @@ function selfTest() {
   wants('下发面/本仓库路径', bundlePathProblems('见 `scripts/check-repo.mjs`。\n'), '本仓库独有路径');
   quiet('下发面/别的脚本', bundlePathProblems('见 `scripts/build.mjs`。\n'));
 
+  const wf = (core, phase3) =>
+    `# W\n\n## Core Principles\n\n${core}\n\n## The data layer\n\n- ours\n\n## Phase 3: Finish\n\n${phase3}\n`;
+  wants('workflow 小节/原则不一致', workflowDriftProblems(wf('1. A', '- p'), wf('1. B', '- p')), 'Core Principles');
+  wants('workflow 小节/Phase 3 不一致', workflowDriftProblems(wf('1. A', '- p'), wf('1. A', '- q')), 'Phase 3: Finish');
+  wants('workflow 小节/缺节', workflowDriftProblems(wf('1. A', '- p'), '# W\n\n## Core Principles\n\n1. A\n'), '缺失');
+  quiet('workflow 小节/只在未受保护节有差异', workflowDriftProblems(wf('1. A', '- p'), wf('1. A', '- p').replace('- ours', '- theirs')));
+  quiet('workflow 小节/CRLF 不算差异', workflowDriftProblems(wf('1. A', '- p').replaceAll('\n', '\r\n'), wf('1. A', '- p')));
+
   wants('围栏/缩进四格不开启围栏', placeholderProblems('    ```\n- TODO\n'), '占位符条目');
 
   return failures;
@@ -477,22 +486,69 @@ function checkCliSurface() {
  */
 const BREADCRUMB = /\[workflow-state:[^\]]*\]/g;
 
+/** Sections every downstream project receives verbatim; `The data layer` legitimately differs here. */
+const WORKFLOW_SHARED_SECTIONS = ['Core Principles', 'Phase 3: Finish'];
+
+/** Lines of `## <heading>`, without trailing blank lines; null when the heading is absent. */
+function workflowSection(text, heading) {
+  const lines = text.replaceAll('\r\n', '\n').split('\n');
+  const start = lines.findIndex((line) => line.trim() === `## ${heading}`);
+  if (start < 0) return null;
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) {
+    if (/^#{1,2} /.test(lines[i])) {
+      end = i;
+      break;
+    }
+  }
+  const body = lines.slice(start + 1, end);
+  while (body.length > 0 && body[body.length - 1].trim() === '') body.pop();
+  return { lines: body, firstLine: start + 2 };
+}
+
+function workflowDriftProblems(templateText, repoText) {
+  const out = [];
+  for (const heading of WORKFLOW_SHARED_SECTIONS) {
+    const a = workflowSection(templateText, heading);
+    const b = workflowSection(repoText, heading);
+    if (!a || !b) {
+      const who = [!a ? '模板' : '', !b ? '本仓副本' : ''].filter(Boolean).join('、');
+      out.push(`「## ${heading}」缺失（${who}没有这一节）`);
+      continue;
+    }
+    let i = 0;
+    while (i < a.lines.length && i < b.lines.length && a.lines[i] === b.lines[i]) i++;
+    if (i === a.lines.length && i === b.lines.length) continue;
+    out.push(`「## ${heading}」与模板不一致：模板第 ${a.firstLine + i} 行 vs 本仓第 ${b.firstLine + i} 行`);
+  }
+  return out;
+}
+
 function checkWorkflowTemplates() {
+  const template = path.join(SKILLS_DIR, 'specrune-setup', 'assets', 'workflow.md');
+  const live = path.join(ROOT, '.specrune', 'workflow.md');
   const files = [
-    { file: path.join(SKILLS_DIR, 'specrune-setup', 'assets', 'workflow.md'), patterns: [BREADCRUMB] },
-    { file: path.join(ROOT, '.specrune', 'workflow.md'), patterns: [CLI_SURFACE, BREADCRUMB] },
+    { file: template, patterns: [BREADCRUMB] },
+    { file: live, patterns: [CLI_SURFACE, BREADCRUMB] },
   ];
+  const texts = new Map();
   for (const { file, patterns } of files) {
     if (!fs.existsSync(file)) {
       problems.push(`${rel(file)}: missing`);
       continue;
     }
     const text = fs.readFileSync(file, 'utf8');
+    texts.set(file, text);
     for (const pattern of patterns) {
       for (const match of text.matchAll(pattern)) {
         const line = text.slice(0, match.index).split(/\r?\n/).length;
         problems.push(`${rel(file)}:${line}: CLI-era workflow marker → "${match[0]}"`);
       }
+    }
+  }
+  if (texts.has(template) && texts.has(live)) {
+    for (const problem of workflowDriftProblems(texts.get(template), texts.get(live))) {
+      problems.push(`${rel(live)}: ${problem}`);
     }
   }
 }
