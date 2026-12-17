@@ -114,7 +114,7 @@ monorepo 在 `config.yaml` 的 `packages:` 里声明包之后，`spec/` 与任�
 
 ## 产物与清单 {#artifacts-and-manifest}
 
-`prd.md` 六个小节：Goal / Confirmed Facts / Requirements / Acceptance Criteria / Out of Scope /
+`prd.md` 七个小节：Goal / Confirmed Facts / Requirements / Acceptance Criteria / Deliverables / Out of Scope /
 Open Questions。其中两个标题**承重**——分解判定数的是 `## Acceptance Criteria`（或 `## 验收标准`）
 与 `## Deliverables`（或 `## 交付物`）下的条目；标题拼错等于零条，而且不会报错。
 
@@ -139,7 +139,7 @@ Open Questions。其中两个标题**承重**——分解判定数的是 `## Acc
 
 ## 会话记录文件 {#session-record-file}
 
-文件名 `<YYYYMMDDTHHMMSS>-<4hex>.md`，本地时间加四位随机后缀（防同秒碰撞）。
+文件名 `<YYYYMMDDTHHMMSS>-<4hex>.md`，UTC 时间加四位随机后缀（防同秒碰撞）。
 字段与正文章节见 req:sessions#record-contract，命名规则见 req:sessions#session-record-naming。
 
 ## 活跃指针的落盘形态 {#active-pointer}
@@ -190,9 +190,11 @@ skill 与会话记录会写"下一步见 `#### 2.2`"，人按编号能跳过去�
 .specrune/.agents/                       旧安装器把 skill 装进项目内部的落点
 .opencode/plugins/specrune.ts            注入插件
 .opencode/commands/specrune/             `specrune task current` 之类的旧斜杠命令
+.opencode/agents/specrune-*.md           旧注入插件配套的角色 agent
 ```
 
-`spec/`、`tasks/`、`sessions/` 不动——旧会话记录里的空字段是那个年代的事实，不是要补齐的缺陷。
+完整遗留清单与额外判定（`.current-task` 忽略规则、`config.yaml` 旧键）以 `specrune-setup` 的
+Legacy refresh 为准；`spec/`、`tasks/`、`sessions/` 不动——旧会话记录里的空字段是那个年代的事实，不是要补齐的缺陷。
 
 ## 反例 {#counterexamples}
 
@@ -203,4 +205,4 @@ skill 与会话记录会写"下一步见 `#### 2.2`"，人按编号能跳过去�
   任务不存在。
 - **在 `tasks/` 下放非任务目录**：任何遍历 `tasks/*/task.json` 的步骤都会踩到它。
 - **把会话记录写在 `tasks/<slug>/` 里**：`sessions/` 是唯一被检索的地方，写在任务目录里等于没写。
-- **手写 `subtasks` 而不写 `children`**：board 能显示，但技能只认 `children`，父子闸门会失效。
+- **手写 `subtasks` 而不写 `children`**：board 能显示，但技能只认 `children`；父子双向链接没有机器检查，只能写完后手工核对。

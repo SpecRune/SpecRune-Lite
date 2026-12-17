@@ -61,9 +61,10 @@ mkdir -p .specrune/tasks/<MM-DD-slug>      # PowerShell: New-Item -ItemType Dire
 The slug is ASCII letters, digits and hyphens; the directory name and `id` are
 the same string. Then write `prd.md` in that directory.
 
-Write `.specrune/.active-task` (one line: `tasks/<MM-DD-slug>`) only when the
-user agrees to start — that pointer is the activation, see 1.4 in
-`.specrune/workflow.md`.
+Activation is step 1.4 in `.specrune/workflow.md`: only when the user agrees to
+start do you flip `status` from `planning` to `in_progress` **and** write
+`.specrune/.active-task` (one line: `tasks/<MM-DD-slug>`). Neither alone is
+activation.
 
 ## Decomposition decision (gate, not advice)
 

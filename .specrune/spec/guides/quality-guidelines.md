@@ -11,24 +11,18 @@ task check
 node scripts/check-repo.mjs
 ```
 
-它依次检查四件事，任一不过即退出码 1：
-
-| 检查 | 判据 | 失败含义 |
-|---|---|---|
-| 技能 frontmatter | 每个 skill 目录的入口文件存在，frontmatter 的 `name` 等于目录名，`description` 非空且 ≤ 1024 字节 | 宿主发现不了这个技能，或直接拒绝加载 |
-| 技能内链接 | 技能目录下所有相对 markdown 链接必须指向真实文件（references 与 setup 模板资产一起查） | 读者照着点会 404 |
-| CLI 残留 | 不出现 `specrune <子命令>` 形式的命令 | 文档还在教人跑一个已删除的二进制 |
-| 规格引用 | `spec-check.mjs` 无 error 级 finding | 规格树里有悬空引用或孤儿文件 |
+它先跑 `--self-test`（每条规则一抓一放的反例），再跑仓库检查与规格引用检查，任一不过即退出码 1。
+检查项清单的唯一权威是 req:consistency#skill-format-gate。
 
 **为什么只有一条命令**：清单写两处，就会有一处漏跑。CI（`.github/workflows/ci.yml`）调的也是这一条，
 本机与 CI 不存在"我本机跑过"与"CI 漏跑一步"的差异。
 
-**为什么坚持零依赖**：分发出去的那份脚本要能在任何装了 Node 22+ 的机器上直接跑。所以 `*.mjs` 只用
+**为什么坚持零依赖**：分发出去的那份脚本要能在任何装了 Node 22.13+ 的机器上直接跑。所以 `*.mjs` 只用
 `node:` 内置模块：不建依赖清单、不加 lockfile、不装第三方包；CI 也只装 Node（`setup-node` 步，
 `package-manager-cache: false`）。装依赖就等于要求网络与版本协商，而这两样正是"复制一个目录就能用"
 的反面。
 
-`task check` 不检查的东西，就是本仓库真的没有的东西：没有编译、没有单测、没有跨平台矩阵。别在
+`task check` 不检查的东西，就是本仓库真的没有的东西：没有编译、没有独立测试框架、没有跨平台矩阵。别在
 PR 描述里暗示跑过它们。
 
 ## 脚本纪律 {#script-discipline}
@@ -37,7 +31,7 @@ PR 描述里暗示跑过它们。
 
 | 脚本 | 位置 | 职责 |
 |---|---|---|
-| `check-repo.mjs` | `scripts/` | 仓库门禁（上表四项） |
+| `check-repo.mjs` | `scripts/` | 仓库门禁（清单见 req:consistency#skill-format-gate） |
 | `spec-check.mjs` | `.agents/skills/specrune-update-spec/scripts/` | 规格引用校验，只读报告 |
 | `mem.mjs` | 同目录 | 只读检索宿主会话库（目前只有 OpenCode） |
 
@@ -47,7 +41,7 @@ PR 描述里暗示跑过它们。
 - **默认只读**。会写盘的脚本必须在用法行里写明写什么、写到哪里；目前一个都没有。
 - **找不到东西要能区分"没有"与"读不到"**。`mem.mjs` 打不开数据库时以非零码退出并打印原因，
   不返回空列表——空结果会被读成"没聊过这件事"。
-- **Node 版本下限 22**（CI 用 24）。用到 `node:sqlite` 这类新 API 时在用法注释里写明版本要求。
+- **Node 版本下限 22.13**（`node:sqlite` 在该版本去掉实验开关；CI 用 24）。用到这类新 API 时在用法注释里写明版本要求。
 - 脚本改完必须能在一个干净 clone 上直接跑：没有 `npm install` 这一步，也没有"先构建"。
 
 ## 依赖克制 {#dependency-discipline}

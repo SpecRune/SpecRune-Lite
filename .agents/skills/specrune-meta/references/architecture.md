@@ -32,8 +32,9 @@ skill; `specrune-next` is the recovery, and re-running it is cheap.
   by `specrune-finish-work`.
 - `.active-task` — one line, the current task directory. The whole session
   binding.
-- `config.yaml` — read by `spec-check.mjs` only (`packages`,
-  `spec_check.retired_budget_percent`, `spec_check.exclude`).
+- `config.yaml` — `spec-check.mjs` reads its `spec_check` block
+  (`retired_budget_percent`, `exclude`); `packages` / `default_package` are read
+  by the skills, not by a script.
 - `.template-hashes.json`, `.version` — leftovers from the CLI era. Harmless;
   deleting them changes nothing.
 

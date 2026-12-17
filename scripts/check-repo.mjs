@@ -55,7 +55,7 @@ const problems = [];
 // wrap-up the ceiling is re-measured and only goes down from there.
 //
 // 4 KiB rather than 1 KiB on purpose: the largest file is the workflow template
-// at 19425 B, and 1 KiB rounding would leave it 31 B of room — enough to make
+// at ~20 KB, and 1 KiB rounding would leave only ~200 B of room — enough to make
 // every later edit impossible.
 
 const AGENT_TEXT_CLASSES = {

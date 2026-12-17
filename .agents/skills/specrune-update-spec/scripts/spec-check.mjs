@@ -498,7 +498,7 @@ function makeGitIgnoreChecker(io) {
 
 /**
  * The resolution base chain: a token may be written relative to the file's own
- * directory, to the spec root, to the repository root, or to `.specrune/`.
+ * directory, to the repository root, or to `.specrune/`.
  * resolveSpecRef and the gitignore judgement must ask the same set of places, or
  * they contradict each other on the same token.
  */

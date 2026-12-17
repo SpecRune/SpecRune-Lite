@@ -59,7 +59,7 @@ Write `.specrune/sessions/<UTC YYYYMMDDTHHMMSS>-<4hex>.md`:
 ---
 schema: 1
 id: 20261118T093000-a1b2
-session: <host session id, or "unknown" if the host exposes none>
+session: <host session id; omit this line entirely if the host exposes none>
 created: 2026-11-18T09:30:00Z
 developer: <name from .specrune/.developer>
 platform: <host name>

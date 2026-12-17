@@ -77,9 +77,8 @@
 - **取代行负例**：`spec-check.mjs` 把每一行 `req:<file>#<slug>` 都当普通锚点引用校验，
   指向不存在的锚点即报 `anchor-ref` 并让退出码为 1；取代行没有专用解析代码，也就没有
   「忘了给取代行加校验」这回事。
-- **技能 ↔ 规范一致**：没有测试守着这一条了。`scripts/check-repo.mjs`（`task check`）查的是
-  技能 frontmatter、技能内相对链接、是否残留 `specrune <子命令>`，然后跑 spec-check
-  （req:consistency#skill-format-gate）——**它不看 SKILL.md 与本文件的表述是否一致**。
+- **技能 ↔ 规范一致**：没有测试守着这一条了。`scripts/check-repo.mjs`（`task check`）只查
+  req:consistency#skill-format-gate 列出的那些机械事实——**它不看 SKILL.md 与本文件的表述是否一致**。
   约定靠两侧同时改：`specrune-update-spec` 的 SKILL.md 里写着写入前检索与 `取代：` 形态，
   本文件是它的展开；改任一侧时人工核对另一侧。这是放弃 CLI 的直接代价，写在这里而不是假装有守护。
 - **技能副本一致**：嵌入源随 CLI 一起删掉了，`.agents/skills/**` 现在是唯一一份，不存在

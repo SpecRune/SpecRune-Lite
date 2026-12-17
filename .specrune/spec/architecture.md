@@ -50,8 +50,9 @@ scripts/check-repo.mjs           第三层：本仓库门禁（不是产品的�
   因此格式错误不会在写入时报错，只会在读的时候变成误读。
 - **改格式 = 改约定。** 必须同时改这份规格与 `specrune-setup/assets/`——模板是外部项目拿到
   的唯一副本，两边不一致时外部项目永远拿到旧形状。
-- **读者只有三类**：Agent（照 skill 里的命令读）、`spec-check.mjs`（只读 `spec/` 的引用与体积）、
-  `specrune-board`（只读 `tasks/` 与 `spec/` 生成 HTML）。没有第四个读者会替你校验。
+- **读者只有三类**：Agent（照 skill 里的命令读）、`spec-check.mjs`（只读 `spec/` 的引用与体积，
+  以及 `config.yaml` 的 `spec_check` 设置）、`specrune-board`（只读 `spec/`、`tasks/` 与
+  `sessions/` 生成 HTML）。没有第四个读者会替你校验。
 - **磁盘形状的权威**是 req:data/disk-format#directory-layout；语义（状态、指针、拆分）的权威
   是 req:task-model#task-model。
 

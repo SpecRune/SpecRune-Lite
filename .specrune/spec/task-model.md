@@ -24,7 +24,7 @@
 
 ## 状态机 {#status-machine}
 
-四个状态，两条合法迁移弧：
+四个状态，四条合法迁移弧：
 
 ```
 planning ──activate──▶ in_progress ──finish──▶ completed

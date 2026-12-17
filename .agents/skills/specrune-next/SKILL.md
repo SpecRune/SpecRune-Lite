@@ -135,10 +135,11 @@ null `completedAt` because it was abandoned, not finished. Do not flip it to
 - **Look at it** — `cat` its `task.json` and `prd.md`.
 - **Close the record** — move it to `.specrune/tasks/archive/<YYYY-MM>/` and
   clear `.specrune/.active-task` if it points there.
-- **Resume it** — set `status` back to `in_progress`, rebind the pointer, and
-  write down where the work stopped (`notes` in `task.json`, or a line in
-  `prd.md`). The file cannot know your progress, so the progress note is
-  required, not optional.
+- **Resume it** — set `status` back to `planning`, write in `notes` why it is
+  being resumed and where the work stopped, then go through activation
+  (`#### 1.4`: `planning` → `in_progress` plus rebind the pointer). Going
+  straight to `in_progress` is the old CLI behaviour and is not allowed. The
+  file cannot know your progress, so the progress note is required.
 
 ## Handing off
 

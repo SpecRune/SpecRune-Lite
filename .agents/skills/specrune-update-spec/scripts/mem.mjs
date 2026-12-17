@@ -10,6 +10,9 @@
 //   node mem.mjs extract <session-id> [--grep <keyword>]
 //   node mem.mjs projects
 //
+// Requires Node 22.13+ (node:sqlite is unflagged there; earlier 22.x needs
+// --experimental-sqlite).
+//
 // It is deliberately narrow: OpenCode only. Claude Code, Codex, Pi and the rest
 // keep their logs in shapes this script does not know, and a guessed parser
 // that silently returns nothing is worse than an honest "not supported here".

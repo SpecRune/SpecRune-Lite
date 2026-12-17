@@ -60,12 +60,12 @@ node .agents/skills/specrune-update-spec/scripts/spec-check.mjs [--repo <path>] 
 
 ### 怎么解析一个引用 {#check-resolution}
 
-- **基准链**：先按引用所在文件的目录解析；失败后依次试规格目录、仓库根、`.specrune/`。基准链只有
-  这四个，不再有历史遗留目录——旧 Go 形态的 `core/` 基准已随 CLI 删除。
+- **基准链**：先按引用所在文件的目录解析；失败后依次试仓库根、`.specrune/`。基准链只有
+  这三个，不再有历史遗留目录——旧 Go 形态的 `core/` 基准已随 CLI 删除。
 - **任务工件**：`prd.md` / `design.md` / `implement.md` / `implement.jsonl` / `check.jsonl` /
   `task.json` 这六个文件名，只要任一活跃或归档任务目录里存在同名文件就判真——规格讨论工件时
   本来就不该写死某个任务的路径。**`tasks/` 下一个任务目录都没有时不判**：名字是契约词汇，
-  不是路径，空仓库（`setup` 刚铺完、或历史已清）仍要能写「`prd.md` 六个小节」这类句子；
+  不是路径，空仓库（`setup` 刚铺完、或历史已清）仍要能写「`prd.md` 七个小节」这类句子；
   一旦有任务目录而它缺这个文件，仍报 error。
 - **数据树本身**：`tasks/`、`tasks/archive/`、`sessions/` 三个 token 直接判真。它们按需创建，
   git 又不携带空目录，所以「不存在」就是空状态，布局文档必须能在从没写过任务的仓库里点名它们。
@@ -178,7 +178,8 @@ token 过滤宁漏报不误报：含空格 / 通配 / `..` / `|` / 引号 / 括�
 4. 正文不再出现 `specrune <子命令>`：CLI 已不存在，提到它就是错的。
 5. 两份 workflow 模板（`specrune-setup/assets/workflow.md` 与本仓 `.specrune/workflow.md`）
    都不含 CLI 时代指纹：`specrune <子命令>` 与 `[workflow-state:...]`。
-6. 体积棘轮：`.agents/skills/`、`.specrune/spec/`、`AGENTS.md` 三组各自的单文件与总量上限。
+6. 体积棘轮：`.agents/skills/`、`.specrune/spec/`、`AGENTS.md` 三组各自的单文件与总量上限
+   （只统计 `.md`，两个 `.mjs` 脚本不在其中）。
 7. 占位符条目：条目本身以 `TODO`/`TBD`/`FIXME`/`待补充`/`待填写` 开头。
 8. 空标题：标题与下一个同级或更高级标题之间没有正文。
 9. 缺席自述：条目本身是「not yet reviewed / to be filled / 尚未复核」，引号与围栏内不算。
@@ -202,10 +203,10 @@ token 过滤宁漏报不误报：含空格 / 通配 / `..` / `|` / 引号 / 括�
 文本，等于给一份会被覆盖的文件立规矩。所以文本形状只属于本仓库门禁这一层
 （req:architecture#layers），产品脚本继续只负责引用能不能解析。
 
-**体积上限只许下调。** 基线是落地当天的实测值向上取整到 4 KiB（skills 152241 → 155648，spec
-129965 → 131072，`AGENTS.md` 4096）。基线的单位是**一次集中改动**，不是一次提交：按提交定会得到
+**体积上限只许下调。** 当前上限：skills 155648 B、spec 131072 B、`AGENTS.md` 4096 B，都是实测值
+向上取整到 4 KiB。基线的单位是**一次集中改动**，不是一次提交：按提交定会得到
 一个下一刀切不进去的上限——本仓实测连续两次撞在这上面。取整粒度是 4 KiB 而不是 1 KiB：最大文件
-是 workflow 模板 19425 B，1 KiB 粒度只留 31 B 余量，等于用一条刚好的上限把后续改动全部判死刑。
+是 workflow 模板（约 20 KB），1 KiB 粒度只剩约 200 B 余量，等于用一条刚好的上限把后续改动全部判死刑。
 上调必须带理由，且在一次集中改动的收尾时按实测重定一次。
 
 **每条检查都带反例。** `node scripts/check-repo.mjs --self-test` 跑一组内联夹具，每条规则至少

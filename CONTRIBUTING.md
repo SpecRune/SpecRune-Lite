@@ -6,7 +6,7 @@
 
 | 工具 | 版本 | 说明 |
 |---|---|---|
-| Node.js | >= 22（CI 用 24） | 唯一的运行时。脚本必须零依赖，不引入 `package.json` |
+| Node.js | >= 22.13（`mem.mjs` 依赖 `node:sqlite`；CI 用 24） | 唯一的运行时。脚本必须零依赖，不引入 `package.json` |
 | [go-task](https://taskfile.dev) | 3.x | 可选，只是 `node scripts/check-repo.mjs` 的入口 |
 
 ```bash
@@ -37,12 +37,8 @@ scripts/check-repo.mjs      仓库门禁
 
 ## 门禁
 
-`task check` 跑 `scripts/check-repo.mjs`，四件事：
-
-1. 每个 `specrune-*` 目录都有 `SKILL.md`，frontmatter 的 `name` 等于目录名，`description` 非空且不超过 1024 字节。
-2. skill 里的相对 markdown 链接都指向真实文件（包括 `specrune-setup/assets/` 下的模板资产——模板里的死链会被复制进别人的仓库）。
-3. skill 正文不再出现 `specrune <子命令>`——CLI 已经不存在，提到它就是错的。
-4. `spec-check.mjs` 对 `.specrune/spec/` 的检查没有 error 级发现。
+`task check` 先跑 `--self-test`，再跑 `scripts/check-repo.mjs`（含规格引用检查）。检查项清单见
+`.specrune/spec/consistency.md` 的 `skill-format-gate` 节。
 
 单独看规格：
 

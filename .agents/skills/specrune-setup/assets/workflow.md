@@ -148,7 +148,7 @@ One file per finished session, named `<UTC timestamp>-<4hex>.md`:
 ---
 schema: 1
 id: 20261118T101500-a1b2
-session: <host session id, or "unknown">
+session: <host session id; omit this line entirely if the host exposes none>
 created: 2026-11-18T10:15:00Z
 developer: Your Name
 platform: opencode

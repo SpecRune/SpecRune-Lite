@@ -51,8 +51,9 @@ survived survived.
   and ask, not to infer a better answer.
 - A skill edit is lost on the next upgrade. Project rules belong in
   `.specrune/spec/`, a project-local skill, or the task at hand.
-- `spec-check.mjs` reads `.specrune/config.yaml`; nothing else does. Deleting a
-  key is a downgrade to the default, never an error.
+- `spec-check.mjs` reads only the `spec_check:` block of `.specrune/config.yaml`;
+  `packages:` / `default_package:` are read by skills by eye, not by a script.
+  Deleting a key is a downgrade to the default, never an error.
 
 ## Do not
 

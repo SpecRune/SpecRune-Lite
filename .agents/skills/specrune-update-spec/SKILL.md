@@ -50,7 +50,10 @@ Write the rule and the path. Do not write signatures, field lists, env key
 inventories, error-code tables, counts, or symbol names: those are source facts
 with no gate behind them. A path reference is checked on every run; a
 transcription is checked by nobody. This skill has no assertion fence to park a
-symbol name in, so no exception applies here.
+symbol name in, so no exception applies here. The one exception is a data format
+the project has no source for: there the field table, enum or count *is* the
+contract (see `req:data/disk-format#task-json-keys`), and it belongs in the layer
+file that owns the format.
 
 **A rule a check can decide is not spec prose.** Before writing a rule, ask
 whether a script, a linter or a test could decide it. If one could, land the
