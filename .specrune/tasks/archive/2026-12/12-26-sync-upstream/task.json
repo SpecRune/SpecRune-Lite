@@ -1,0 +1,23 @@
+{
+  "id": "12-26-sync-upstream",
+  "name": "12-26-sync-upstream",
+  "title": "同步 SpecRune 12-16 之后的技能、规格边界与许可证改动",
+  "description": "吸收上游 SpecRune bbd88914..9198029a 里对 Lite 成立的改动：薄活规格边界、语义体检台账、移除引导任务、许可证改为 MITNC-1.1。",
+  "status": "completed",
+  "priority": "P2",
+  "creator": "Jia Sui",
+  "assignee": "Jia Sui",
+  "createdAt": "2026-12-26",
+  "completedAt": "2026-12-26",
+  "branch": "feat/12-26-sync-upstream",
+  "parent": null,
+  "children": [],
+  "depends_on": [],
+  "decompose_reason": "一次同步：技能文本、规格、模板与许可证同批改完才自洽，拆开会让中间态违反仓内契约。",
+  "relatedFiles": [
+    ".agents/skills/",
+    ".specrune/spec/",
+    "LICENSE"
+  ],
+  "notes": null
+}

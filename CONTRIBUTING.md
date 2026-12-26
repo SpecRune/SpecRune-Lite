@@ -66,4 +66,5 @@ node .agents/skills/specrune-update-spec/scripts/spec-check.mjs --verbose
 ## 来源
 
 本项目是 clean-room 重写：只借鉴对标项目的公开理念与目录约定，不复制其代码、文档文案与模板内容
-（对标项目与许可判断见 `.specrune/spec/scope.md`）；本仓库许可为 MIT。
+（对标项目与许可判断见 `.specrune/spec/scope.md`）；本仓库许可为 MITNC-1.1（source-available，
+不是 OSI 开源），正文见 `LICENSE`。

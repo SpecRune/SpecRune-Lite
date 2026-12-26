@@ -1,8 +1,8 @@
-# 规格健康度：两个只报告的指标
+# 规格健康度：只报告的指标与体检台账
 
-> 这个文件说的两件事都由 `spec-check.mjs` 计算（req:consistency#check-command-surface），
-> 都不影响退出码。语义层面的"规格说得对不对"不在这里——那是 `specrune-spec-health` skill 的事，
-> 靠人读，不靠脚本。
+> 前两节由 `spec-check.mjs` 计算（req:consistency#check-command-surface），都不影响退出码；
+> 第三节是 `specrune-spec-health` 语义体检的 findings 台账，靠人读与写，脚本不碰。
+> 语义层面的"规格说得对不对"不在这里——那是 `specrune-spec-health` skill 的事。
 
 ## 历史沉积预算 {#retired-budget}
 
@@ -26,10 +26,8 @@ warning。比例取整向下（`Math.floor`），所以 9.9% 不报。
 **阈值可覆盖**：`.specrune/config.yaml` 的 `spec_check.retired_budget_percent`，缺省 10。
 调低会很吵；调高等于放弃这条提醒。
 
-**来历**：这个阈值不是拍的。全仓清理后实测 0.6%；清理前 `consistency.md` 一个人占 17%。
-按 10% 卡线，当时抓出 6 个文件：`sessions-memory` 55%、`cli-contract` 41%、
-`guides/quality-guidelines` 32%、`index.md` 25%、`scope` 20%、`engineering` 14%。
-这些文件后来都被重写了——这正是这条 warning 的用途：先指出"该重写"。
+**来历**：清理后全仓实测 0.6%，清理前 `consistency.md` 一人占 17%；10% 卡线当时抓出 6 个文件，
+后来都被重写——这正是这条 warning 的用途：先指出"该重写"。
 
 **写法上的坑**：两个指标所在的小节都要用 `##` 二级标题。用 `###` 会被算进上级块，
 把整节的正文一起记成"退役内容"。
@@ -52,14 +50,26 @@ examples 与按 code 的分布，**没有体积那一行**——旧的 CLI 形�
 | `refs` | 参与校验的引用条数 |
 | `errors` / `warnings` / `examples` | 三档 finding 计数 |
 
-2026-11-19 在本仓库实测：18 文件 / 约 120 KB / 2,329 行 / 138 块 / 退役 0 块 0 行 /
-最大 `consistency.md` 约 13 KB / 216 条引用 / 0 errors / 0 warnings。
-
 数字会变，别把它当基线去比。看一眼就够的用法是**趋势与分布**：
 
 - `largestBytes` 单文件超过总量三分之一，说明这一份在吞细节，该拆或该删。
 - `refs` 掉得比 `files` 快，说明文件之间不再互相指认——本仓的规格靠引用保持连通。
 - `retiredLines` 长期不为 0，说明有人在用墓碑代替删除（req:index#index-rules 的书写纪律）。
 
-**为什么不设闸门**：体积不是质量问题。一个 40 KB 的 `data/disk-format.md` 可以每行都在承重，
-一个 3 KB 的废话文件可以全是噪音。没有闸门就没有"为了过闸门而拆文件"的作弊动机。
+**为什么不设闸门**：体积不是质量问题；没有闸门就没有"为了过闸门而拆文件"的作弊动机。
+
+## 语义体检台账 {#spec-health-ledger}
+
+`specrune-spec-health` 每轮把 finding 记入 `.specrune/.state/spec-health/findings.jsonl`，
+一行一个 JSON 对象。`.state/` 是机器本地、可丢弃的（req:data/disk-format#machine-local）：
+删了只丢历史，不丢状态。
+
+| 字段 | 含义 |
+|---|---|
+| `key` | 稳定键：规格文件 + 锚点 + 问题摘要；同一条 finding 重复出现沿用同一个键 |
+| `status` | `accepted` / `false-positive` / `deferred` / `fixed` |
+| `evidence` | 判定依据（代码/测试位置或引文） |
+| `date` | `YYYY-MM-DD` |
+
+台账的读写规则（先读再定范围、不无新证据重开、停在 0 个 `accepted` 矛盾）在
+`specrune-spec-health` skill 里；这里只定格式。

@@ -41,32 +41,23 @@ When called from finish, process each structured summary independently:
 
 ## What a spec may say
 
-A spec states the part a reader cannot recover from the source: the constraint,
-when it applies, and what breaks when it is crossed. Read the code first — if
-the source already answers the question, a block restating it is a copy, and a
-copy is what rots.
+A living spec is a thin behavior contract: state only what source cannot tell a
+reader — the constraint, when it applies, why it exists, and what breaks when
+crossed. Never copy signatures, field lists, env keys, error codes, counts,
+symbols, versions, line numbers, or internal flow; those belong in code, tests,
+assertions, generated views, or task records. If deleting a paragraph leaves
+only a fact, delete it; keep the reason, boundary, exception, or consequence.
 
-Write the rule and the path. Do not write signatures, field lists, env key
-inventories, error-code tables, counts, or symbol names: those are source facts
-with no gate behind them. A path reference is checked on every run; a
-transcription is checked by nobody. This skill has no assertion fence to park a
-symbol name in, so no exception applies here. The one exception is a data format
-the project has no source for: there the field table, enum or count *is* the
-contract (see `req:data/disk-format#task-json-keys`), and it belongs in the layer
-file that owns the format.
+The one exception is a data format the project has no source for: there the
+field table, enum or count *is* the contract (see `req:data/disk-format#task-json-keys`),
+and it belongs in the layer file that owns the format.
 
-**A rule a check can decide is not spec prose.** Before writing a rule, ask
-whether a script, a linter or a test could decide it. If one could, land the
-check first and watch it go red on a deliberate violation — a check that has
-never failed proves nothing. The block then keeps only what the check cannot
-carry: why the rule exists, when to relax it, and one line pointing at the check
-by path or command. A sentence that restates what a check already decides is the
-next stale assertion.
-
-A block is worth writing when the change leaves a rule that outlives it — a new
-or changed command or API promise, a cross-layer request/response contract, a
-schema or migration rule, or infra wiring whose constraint is invisible in the
-code. The required shape is in
+**A rule a check can decide is not spec prose.** Land the test, linter, type or
+assertion first and watch it go red on a deliberate violation — a check that has
+never failed proves nothing — and point at it by path or command; keep why and
+when to relax in the block. A rule earns a block when it outlives the change — a
+command or API promise, cross-layer contract, schema or migration rule, or
+invisible infra constraint. Shape:
 [references/code-spec-shape.md](references/code-spec-shape.md).
 ## Process
 

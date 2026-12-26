@@ -82,7 +82,7 @@ SpecRune 是一份**可复制的 skill 发行物**：12 个 markdown skill、两
 2. **`spec-check.mjs`**：规格引用闸门，只读，五个 error 类、两个 warning 类、一个 example 类
    （req:consistency#finding-severity）。
 3. **`mem.mjs`**：只读检索 OpenCode 会话库，四个子命令（req:sessions#host-session-search）。
-4. **`specrune-setup/assets/`**：`workflow.md`、`config.yaml`、`gitignore`、`bootstrap-prd.md`、
+4. **`specrune-setup/assets/`**：`workflow.md`、`config.yaml`、`gitignore`、
    `agents-snippet.md`、`spec/layer-index.md`——`specrune-setup` 负责复制它。层骨架与层名
    无关：层名由 setup 从项目自身的目录推出，模板只给块形状（req:index#index-rules）。
 5. **`scripts/check-repo.mjs`**：本仓库门禁，清单见 req:consistency#skill-format-gate。

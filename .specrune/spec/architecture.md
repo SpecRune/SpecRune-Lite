@@ -56,7 +56,7 @@ scripts/check-repo.mjs           第三层：本仓库门禁（不是产品的�
 - **磁盘形状的权威**是 req:data/disk-format#directory-layout；语义（状态、指针、拆分）的权威
   是 req:task-model#task-model。
 
-`.developer`、`.active-task`、`.agents/` 是机器本地的，进 `.specrune/.gitignore`
+`.developer`、`.active-task`、`.agents/`、`.state/` 是机器本地的，进 `.specrune/.gitignore`
 （req:data/disk-format#machine-local）。其余提交进仓库——它们是团队共享的状态。
 
 ## pull 语义 {#pull-semantics}

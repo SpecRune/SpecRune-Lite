@@ -32,13 +32,16 @@ output is a per-item, human-auditable report; it never changes an exit code.
 
 ## Process
 
-1. **Scope it** — the layer or topic the user names. Read
-   `.specrune/spec/<layer>/index.md` for the file inventory.
+1. **Scope it** — default to the specs the current change touches: the bound
+   task's manifests plus `git diff --name-only` matched against paths cited in
+   live specs. Full tree only when the user names it or for a periodic audit.
+   Read the layer's `index.md` for the file inventory.
 2. **Read whole files, not grep hits** — contradictions live between files.
 3. **Open the code behind every `file:line` you doubt** — an anchor is a claim;
    inherited anchors are stale until re-checked.
 4. **Report per item**: what is wrong, the locations (`file:line` or `req:`
-   anchors), why it matters, and a suggested resolution — without applying it.
+   anchors), both sides plus code/test evidence, the impact, and a suggested
+   resolution — without applying it.
 5. **Separate observation from claim** — "X and Y disagree" is an observation;
    "Y is correct" is a claim, say how you verified it.
 6. **Audit agent-facing prose through the reference** — to cut or review spec
@@ -49,6 +52,13 @@ output is a per-item, human-auditable report; it never changes an exit code.
 
 - Never edit specs as a side effect; findings feed a normal
   `specrune-update-spec` pass.
+- Log findings in `.specrune/.state/spec-health/findings.jsonl` (key:
+  spec+anchor+issue; status: accepted / false-positive / deferred / fixed;
+  evidence; date). Check the ledger first; do not reopen a rejected or deferred
+  finding without new evidence. Stop at zero accepted contradictions;
+  advisories do not block.
+- A `data gap` or `unguarded rule` is fixed by moving the fact to code, tests or
+  assertions, not by adding prose.
 - "No contradictions found in <scope>" is a valid result. Do not invent
   findings.
 - No mechanical replacement — a contradiction is a semantic judgement.

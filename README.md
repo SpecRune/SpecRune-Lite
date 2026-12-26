@@ -47,4 +47,6 @@ task check     # = node scripts/check-repo.mjs
 
 ## 许可
 
-[MIT](LICENSE)。
+[MIT + No Capture License (MITNC-1.1)](LICENSE)，SPDX：`LicenseRef-MITNC-1.1`。这是
+source-available 许可，不是 OSI 开源许可（`NC` 指 No Capture）；许可正文与适用条件见
+[LICENSE](LICENSE)，上游模板见 <https://github.com/the-shop/mitnc>。
