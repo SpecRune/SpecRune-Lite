@@ -22,3 +22,4 @@ Thumbs.db
 # 嵌套的 .specrune/.gitignore 也覆盖这些；部分工具不读嵌套文件。
 .specrune/.developer
 .specrune/.active-task
+.specrune/.state/

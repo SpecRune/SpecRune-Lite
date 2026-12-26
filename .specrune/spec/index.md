@@ -48,7 +48,7 @@
 | [task-model.md](./task-model.md) | `task.json` 键集、状态机、活跃指针、阶段路由、工件、决策摘要受控提升、拆分闸门、父子与依赖、归档（req:task-model#task-model req:task-model#task-json-keys req:task-model#status-machine req:task-model#active-task-pointer req:task-model#phase-routing req:task-model#artifacts req:task-model#decision-summary-promotion req:task-model#decomposition req:task-model#parent-child req:task-model#archiving） |
 | [sessions.md](./sessions.md) | 会话记录为什么存在、格式与命名的确切契约、先记录再归档、与宿主会话库的分工（req:sessions#record-why req:sessions#record-contract req:sessions#session-record-naming req:sessions#host-session-search req:sessions#session-record-non-goals） |
 | [write-time-conflict.md](./write-time-conflict.md) | 写入时的契约冲突检查、检索两层、逐条判定、supersedes 形态、错误矩阵、守护边界（req:write-time-conflict#write-time-goal req:write-time-conflict#write-time-contract req:write-time-conflict#write-time-validation req:write-time-conflict#write-time-non-goals req:write-time-conflict#write-time-guard） |
-| [spec-health.md](./spec-health.md) | 退役块预算（判据、阈值、来历）与树体积指标（字段、读法、为什么不设闸门）（req:spec-health#retired-budget req:spec-health#spec-tree-baseline） |
+| [spec-health.md](./spec-health.md) | 退役块预算（判据、阈值、来历）、树体积指标（字段、读法、为什么不设闸门）与语义体检 findings 台账（req:spec-health#retired-budget req:spec-health#spec-tree-baseline req:spec-health#spec-health-ledger） |
 | [naming-review.md](./naming-review.md) | 产品名的核查结论与证据：为何 `SpecRune`、为何不是 `SpecForge`、其余备选（req:naming-review#naming-review） |
 
 ### 实现约定（子目录）

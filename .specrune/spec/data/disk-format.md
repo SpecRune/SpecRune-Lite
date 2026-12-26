@@ -13,6 +13,7 @@
   .developer                         开发者身份（不提交）
   .active-task                       活跃任务目录，一行（不提交）
   .gitignore                         忽略上面两项与运行期残留
+  .state/                            可丢弃的运行期观察数据（不提交）
   spec/
     index.md                         规格索引：文件清单 + 引用约定
     <topic>.md                       行为契约（散文）
@@ -150,15 +151,16 @@ Open Questions。其中两个标题**承重**——分解判定数的是 `## Acc
 
 ## 机器本地文件 {#machine-local}
 
-三样东西只属于某台机器或某个 checkout，进了版本库就会互相打架：
+四样东西只属于某台机器或某个 checkout，进了版本库就会互相打架：
 
 | 路径 | 为什么不能提交 |
 |---|---|
 | `.specrune/.developer` | 谁在这台机器上干活；两个人 clone 同一仓库会互相覆盖 |
 | `.specrune/.active-task` | 这台 checkout 绑了哪个任务；两个 worktree 做不同任务时必然冲突 |
 | `.specrune/.agents/` | 旧安装器把 skill 装进项目内部时的落点；skill 现在放哪由使用者决定 |
+| `.specrune/.state/` | 可丢弃的运行期观察数据（如语义体检台账，req:spec-health#spec-health-ledger）；删了只丢历史，不丢状态 |
 
-前两项必须被 `.specrune/.gitignore` 与仓库根的 `.gitignore` **同时**忽略——嵌套 `.gitignore`
+前三项必须被 `.specrune/.gitignore` 与仓库根的 `.gitignore` **同时**忽略——嵌套 `.gitignore`
 不是所有工具都尊重（模板见 `.agents/skills/specrune-setup/assets/gitignore`）。
 仓库根的 `.agents/skills/` 是分发物本身，通常提交。
 
@@ -181,20 +183,9 @@ skill 与会话记录会写"下一步见 `#### 2.2`"，人按编号能跳过去�
 不是团队改写。这类文件的危害不在读不到，而在 Agent 照做：它据此判定"要装 CLI"，找不到二进制后
 把整个工作流报成不可用（req:scope#external-project-first 的第三类）。
 
-处理归 `specrune-setup` 的 Legacy refresh：用模板覆盖 workflow.md，同时清掉旧安装遗留的这些落点。
-
-```
-.specrune/.version                       CLI 时代的版本戳
-.specrune/.template-hashes.json          旧升级器的三方比对清单
-.specrune/.runtime/                      检查器自己写的报告目录
-.specrune/.agents/                       旧安装器把 skill 装进项目内部的落点
-.opencode/plugins/specrune.ts            注入插件
-.opencode/commands/specrune/             `specrune task current` 之类的旧斜杠命令
-.opencode/agents/specrune-*.md           旧注入插件配套的角色 agent
-```
-
-完整遗留清单与额外判定（`.current-task` 忽略规则、`config.yaml` 旧键）以 `specrune-setup` 的
-Legacy refresh 为准；`spec/`、`tasks/`、`sessions/` 不动——旧会话记录里的空字段是那个年代的事实，不是要补齐的缺陷。
+处理归 `specrune-setup` 的 Legacy refresh：用模板覆盖 workflow.md，同时清掉旧安装遗留的落点
+（遗留清单与额外判定以该 skill 为准）；`spec/`、`tasks/`、`sessions/` 不动——旧会话记录里的空字段
+是那个年代的事实，不是要补齐的缺陷。
 
 ## 反例 {#counterexamples}
 

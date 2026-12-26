@@ -51,9 +51,9 @@ shape; it does not copy a live file, so it cannot fall out of sync with one.
 
 ## What never belongs in a block
 
-- Signatures, field tables, error matrices, env key inventories, counts, and
-  prose symbol names — the source answers all of them, and none of them is
-  re-checked.
+- Signatures, field tables, error matrices, env key inventories, counts, prose
+  symbol names, versions, line numbers, and internal flow — the source answers
+  all of them, and none of them is re-checked.
 - The decision process — what was tried, rejected, or voted on. One pointer to
   the session record is the whole allowed form.
 - Unfixed findings and "noticed along the way" lists. Those become their own

@@ -21,7 +21,7 @@ Run from the repository root.
 | State | Action |
 |---|---|
 | `.specrune-disabled` exists | Tell the user the project is disabled. Leave the marker; delete it only when the user explicitly asks to enable the project, then continue below. |
-| `.specrune/` is missing | Confirm initialization with the user, collect the developer name (suggest `git config user.name`), then run **Initialize**. |
+| `.specrune/` is missing | Confirm initialization with the user, collect the developer name (suggest `git config user.name`), then run **Initialize**, then **Spec workflow**. |
 | `.specrune/` holds a CLI-era data layer | Run **Legacy refresh**, then **Spec workflow**. |
 | `.specrune/` exists | Skip Initialize; run **Spec workflow**. |
 
@@ -141,7 +141,6 @@ retype templates.
 | `.specrune/.developer` | — | One line: the developer's name. |
 | `.specrune/.gitignore` | `assets/gitignore` | Machine-local state. **Add these patterns to the repository's own `.gitignore` too** if `.specrune/` is tracked — a nested `.gitignore` is not respected by every tool. |
 | `.specrune/spec/<layer>/` | `assets/spec/layer-index.md` | One `index.md` per layer, named after the split the repository already has (see below). Copy the same skeleton into each. |
-| `.specrune/tasks/00-bootstrap-guidelines/` | `assets/bootstrap-prd.md` | Write it to `prd.md`; add the `task.json` below. |
 | `.specrune/sessions/` | — | Empty; create on first record. |
 | `AGENTS.md` | `assets/agents-snippet.md` | Append the block if `AGENTS.md` exists; create the file if not. It is the reminder that makes agents reach for `specrune-next` without being told. If the user does not want their `AGENTS.md` touched, skip it and say what they lose: the workflow then starts only when someone types `/specrune-next` or asks what is next. |
 
@@ -178,33 +177,10 @@ are not — root-level prose is allowed to mention paths that live outside the
 repository. A layer earns that stricter scan, which is the second reason to
 prefer one when the code has a real split.
 
-Record the layers you created, and why the split is the one the code has, in the
-task's `notes`.
-
-The bootstrap task's `task.json`:
-
-```json
-{
-  "id": "00-bootstrap-guidelines",
-  "name": "00-bootstrap-guidelines",
-  "title": "Bootstrap Guidelines",
-  "description": "Fill in project development guidelines for AI agents",
-  "status": "planning",
-  "priority": "P1",
-  "creator": "<developer>",
-  "assignee": "<developer>",
-  "createdAt": "<YYYY-MM-DD>",
-  "completedAt": null,
-  "branch": null,
-  "parent": null,
-  "children": [],
-  "decompose_reason": "Bootstrap is one checklist with no separable, independently acceptable slice.",
-  "relatedFiles": [".specrune/spec/"],
-  "notes": "Created by specrune-setup; layers: <layer names, or \"none\">"
-}
-```
-
-Do not bind `.specrune/.active-task` — the user decides when to start it.
+Record the layers you created, and why the split is the one the code has, in
+`spec/index.md`. Do not create a task and do not bind `.specrune/.active-task`:
+initialization creates no task, the Spec workflow below fills the specs
+directly.
 
 Finally, tell the user in one paragraph what now exists, that the `AGENTS.md`
 block is what makes an agent reach for `specrune-next` on its own, and that
@@ -236,8 +212,9 @@ block is what makes an agent reach for `specrune-next` on its own, and that
 
 ## Idempotency
 
-- Never create a second bootstrap task. If `00-bootstrap-guidelines` exists —
-  open or archived — leave it alone; do not hand-create a replacement.
+- Never create a bootstrap task. Initialization creates no task; run the Spec
+  workflow directly. If an older install left `00-bootstrap-guidelines` — open
+  or archived — leave it alone; do not hand-create a replacement.
 - Read every existing spec file before editing it. Add or correct only missing
   and stale content; never replace a user-written spec wholesale.
 - Preserve the user's `.specrune/config.yaml` and `workflow.md`; do not rewrite
@@ -246,7 +223,7 @@ block is what makes an agent reach for `specrune-next` on its own, and that
   not the team's prose, and gets replaced; `config.yaml` keeps every value a
   reader still reads and loses only the keys nothing consumes.
 - A second run is a refresh: same repository state, same result, no duplicate
-  tasks, no lost edits.
+  files, no lost edits.
 
 ## Operating rules
 

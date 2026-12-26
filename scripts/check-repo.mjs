@@ -59,7 +59,7 @@ const problems = [];
 // every later edit impossible.
 
 const AGENT_TEXT_CLASSES = {
-  skills: { dirs: [SKILLS_DIR], perFile: 20480, total: 155648 },
+  skills: { dirs: [SKILLS_DIR], perFile: 20480, total: 151552 },
   spec: { dirs: [path.join(ROOT, '.specrune', 'spec')], perFile: 16384, total: 131072 },
   root: { dirs: [path.join(ROOT, 'AGENTS.md')], perFile: 4096, total: 4096 },
 };

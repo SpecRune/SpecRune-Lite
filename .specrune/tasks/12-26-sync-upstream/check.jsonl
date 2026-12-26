@@ -1,0 +1,4 @@
+{"file": ".specrune/spec/scope.md", "reason": "同步范围与不做的事"}
+{"file": ".specrune/spec/consistency.md", "reason": "门禁清单与体积上限"}
+{"file": ".specrune/spec/spec-health.md", "reason": "台账格式与退役块/体积规则"}
+{"file": ".specrune/spec/data/disk-format.md", "reason": "落盘格式与机器本地文件"}

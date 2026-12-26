@@ -8,6 +8,8 @@
 
 # Agent runtime files.
 .agents/
+# Discardable runtime state (e.g. the spec-health findings ledger).
+.state/
 .agent-log
 .session-id
 .plan-log
