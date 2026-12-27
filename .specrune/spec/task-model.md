@@ -92,6 +92,27 @@ tasks/11-18-migrate-index
 多一个 `step` 字段就多一处会与文件内容矛盾的地方，而文件本身已经足够判断；代价是每次都要读
 几个文件——比修复矛盾便宜。
 
+## 激活后自动闭环 {#autonomous-after-start}
+
+任务在 1.4 激活后，Phase 2 与 Phase 3 不再停下询问：用户从「在环里点头」变成「在环外观察，
+可随时打断」。唯一人工闸门是激活前的那次确认；merge 仍归用户、禁止 push base。
+
+**review 不停，3 轮换思路**：blocker/major 只能修到被下一轮 fresh check 标 `verified`，不得
+rejected/deferred；minor/nit 可带理由 deferred。第 3 轮仍 red 是策略检查点（重读需求/规范/账本，
+加载 `specrune-break-loop`，换方案或回滚自己改坏的形状、补 manifest），然后继续 fresh 轮，不得把
+账本交给用户。只有硬死锁（互斥验收标准、缺凭据/权限）才结束运行：证据写入 `review.md` 与会话
+记录并报告；不得改验收标准强行变绿。
+
+**收尾不停**：spec 更新以「现有 spec 句子会不会因此变错」为可判定触发；跳过时在会话记录写
+`no spec sentence goes stale`。决策摘要/`Promote:` 候选提升条件不清时留在任务记录并写会话记录，
+不再 prompt；`specrune-finish-work` 只归档绑定任务，其它已完成任务列在会话记录，不确定的 dirty
+path 按无关处理并记录。
+
+非目标：不改激活前的规划交互与 merge 归属；不改任务状态机，不引入后台进程或新的循环机制。
+
+守护：`scripts/check-repo.mjs` 禁止旧停点回流到技能与两份 workflow 模板
+（req:consistency#skill-format-gate）。
+
 ## 工件 {#artifacts}
 
 任务目录里的四种文件，各有承重职责：
@@ -111,7 +132,7 @@ tasks/11-18-migrate-index
 
 ## 决策摘要的受控提升 {#decision-summary-promotion}
 
-任务 `design.md` 的结构化决策摘要（选择、原因、代价/权衡、影响范围、重新评估条件）才是提升候选的输入。review 只在该轮的 `Promote:` 行记录 `<summary> → <spec>#<slug>` 候选，写入归 finish-work：逐条检查跨任务、长期有效、可验证、当前仍有效四项条件；目标 spec、冲突结果和取代关系也必须明确。合格摘要通过既有 `specrune-update-spec` 流程以最小补丁写入现行 spec，并保留来源任务及 `取代：req:<file>#<slug>`；不安全或写入失败时只提示并保留任务记录，不阻断归档。不得复制或过滤整份 design、创建 ADR/decisions、写会话记录，或回溯已归档任务。
+任务 `design.md` 的结构化决策摘要（选择、原因、代价/权衡、影响范围、重新评估条件）才是提升候选的输入。review 只在该轮的 `Promote:` 行记录 `<summary> → <spec>#<slug>` 候选，写入归 finish-work：逐条检查跨任务、长期有效、可验证、当前仍有效四项条件；目标 spec、冲突结果和取代关系也必须明确。合格摘要通过既有 `specrune-update-spec` 流程以最小补丁写入现行 spec，并保留来源任务及 `取代：req:<file>#<slug>`；不安全或写入失败时留在任务记录并写会话记录，不阻断归档。不得复制或过滤整份 design、创建 ADR/decisions，或回溯已归档任务。
 
 ## 拆分 {#decomposition}
 

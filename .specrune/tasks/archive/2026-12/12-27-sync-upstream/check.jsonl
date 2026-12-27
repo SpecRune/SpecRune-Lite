@@ -1,0 +1,4 @@
+{"file": ".specrune/spec/task-model.md", "reason": "核对自动闭环契约、非目标与守护描述"}
+{"file": ".specrune/spec/consistency.md", "reason": "核对门禁清单、旧停点规则与体积上限"}
+{"file": ".specrune/spec/data/disk-format.md", "reason": "核对 workflow.md 形状与模板同步要求"}
+{"file": ".specrune/spec/architecture.md", "reason": "核对分发面与层级边界"}

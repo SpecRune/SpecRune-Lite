@@ -23,5 +23,5 @@ as `Promote: <summary> → <spec>#<slug>` and leave the write to
 `specrune-finish-work` — a round that edits specs cannot be green.
 
 Never scan or extract the whole design, write session records or mem entries, or
-revisit archived tasks. If safety is unclear, prompt only; do not block finish or
-archive.
+revisit archived tasks. If safety is unclear, keep it in the task record and note
+it in the session record; do not prompt or block finish or archive.

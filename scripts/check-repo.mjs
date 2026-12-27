@@ -58,9 +58,14 @@ const problems = [];
 // at ~20 KB, and 1 KiB rounding would leave only ~200 B of room — enough to make
 // every later edit impossible.
 
+// Raised on 2026-12-27 while syncing the upstream autonomous-after-start contract:
+// the workflow template gained the strategy-checkpoint and decidable spec-update
+// rules (22138 B, over the old 20480 B per-file ceiling) and the spec gained the
+// `autonomous-after-start` block (consistency.md 16743 B, over 16384 B).
+// Re-measured: skills 151857 B, spec 132311 B.
 const AGENT_TEXT_CLASSES = {
-  skills: { dirs: [SKILLS_DIR], perFile: 20480, total: 151552 },
-  spec: { dirs: [path.join(ROOT, '.specrune', 'spec')], perFile: 16384, total: 131072 },
+  skills: { dirs: [SKILLS_DIR], perFile: 24576, total: 155648 },
+  spec: { dirs: [path.join(ROOT, '.specrune', 'spec')], perFile: 20480, total: 135168 },
   root: { dirs: [path.join(ROOT, 'AGENTS.md')], perFile: 4096, total: 4096 },
 };
 
@@ -384,6 +389,12 @@ function selfTest() {
   quiet('workflow 小节/只在未受保护节有差异', workflowDriftProblems(wf('1. A', '- p'), wf('1. A', '- p').replace('- ours', '- theirs')));
   quiet('workflow 小节/CRLF 不算差异', workflowDriftProblems(wf('1. A', '- p').replaceAll('\n', '\r\n'), wf('1. A', '- p')));
 
+  wants('旧停点/交账本', staleStopProblems('If round 3 is still red, it hands the ledger to the user.'), '旧停点');
+  wants('旧停点/ask once', staleStopProblems('If some do, ask once.'), '旧停点');
+  wants('旧停点/跨行', staleStopProblems('If unclear, stop\n   and prompt.'), '旧停点');
+  wants('旧停点/otherwise prompt', staleStopProblems('Keep it; otherwise prompt.'), '旧停点');
+  quiet('旧停点/新句式', staleStopProblems('Never ask the user; never hand the ledger to the user; keep it in the task record and note it in the session record.'));
+
   wants('围栏/缩进四格不开启围栏', placeholderProblems('    ```\n- TODO\n'), '占位符条目');
 
   return failures;
@@ -524,6 +535,40 @@ function workflowDriftProblems(templateText, repoText) {
   return out;
 }
 
+const STALE_STOP_PATTERNS = [
+  /hands the ledger to the user/i,
+  /stop and hand the ledger/i,
+  /needs the user's agreement/i,
+  /otherwise (?:only )?prompt\b/i,
+  /\bask once\b/i,
+  /\bprompt only\b/i,
+];
+const STALE_STOP_WRAPPED = /\bstop\s+and\s+prompt\b/i;
+
+/** Old human-in-the-loop stop points that the autonomous-after-start contract forbids. */
+function staleStopProblems(text) {
+  const out = [];
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    for (const pattern of STALE_STOP_PATTERNS) {
+      const match = pattern.exec(lines[i]);
+      if (match) out.push(`(第 ${i + 1} 行) 旧停点回流 → "${match[0]}"`);
+    }
+  }
+  const wrapped = STALE_STOP_WRAPPED.exec(lines.join(' '));
+  if (wrapped) out.push(`旧停点回流 → "${wrapped[0]}"`);
+  return out;
+}
+
+function checkStaleStops() {
+  const docs = classDocs([SKILLS_DIR]);
+  const live = path.join(ROOT, '.specrune', 'workflow.md');
+  if (fs.existsSync(live)) docs.push({ rel: rel(live), text: fs.readFileSync(live, 'utf8') });
+  for (const doc of docs) {
+    for (const p of staleStopProblems(doc.text)) problems.push(`${doc.rel}: ${p}`);
+  }
+}
+
 function checkWorkflowTemplates() {
   const template = path.join(SKILLS_DIR, 'specrune-setup', 'assets', 'workflow.md');
   const live = path.join(ROOT, '.specrune', 'workflow.md');
@@ -579,6 +624,7 @@ checkSkills();
 checkLinks();
 checkCliSurface();
 checkWorkflowTemplates();
+checkStaleStops();
 checkTextBudgets();
 checkPlaceholders();
 checkAbsenceReports();

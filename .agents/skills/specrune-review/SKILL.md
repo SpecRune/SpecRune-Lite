@@ -163,8 +163,8 @@ A round is green only when all of these hold:
    confirms it and records the final `Verdict: green`. A check agent never
    records the final verdict and never declares the task green or finished.
 
-Minor/nit may be deferred by the reviewer with a reason. Rejecting or deferring
-a blocker/major needs the user's agreement.
+Minor/nit may be deferred by the reviewer with a reason. A blocker/major is
+never rejected or deferred — it stays open until fixed and verified.
 
 ### Fix rounds
 
@@ -176,12 +176,14 @@ round is executed by the **implement** sub-agent. It reads the open findings in
 check can mark them `verified`. When the host has no implement sub-agent — or you
 are running single-agent — the main session executes the fix round itself.
 
-### Round cap
+### Strategy checkpoint
 
-Default: **3 review rounds**. If round 3 is still red, the main session stops
-and hands the ledger to the user: continue with an explicit budget extension,
-accept/defer the remainder, or split a follow-up task. The cap is a circuit
-breaker, not a permanent ban. Inline mode has weaker freshness: record
+Default: **3 review rounds** — a strategy checkpoint: never ask the user; the
+loop runs to green. Still red in round 3 → change the approach, not handoff:
+re-read `prd.md`, the specs and the ledger, load `specrune-break-loop`, then
+continue with fresh rounds. Only a hard deadlock (contradictory criteria,
+missing credential/permission) stops the run — record it in `review.md` and the
+session record. Inline mode has weaker freshness: record
 `inline: weaker freshness` in the ledger and prefer a sub-agent round for the
 final green.
 
@@ -266,4 +268,5 @@ record `Candidate: green|red` for the round. Then split:
   changing a public interface, reassigning where behavior lives) → record the
   evidence and your recommendation, and stop. Do not rewrite it silently.
 
-If a fix would touch files outside the task's scope, say so and stop.
+Out-of-scope fix: record it as a deferred minor/nit and note a next-step in the
+session record.

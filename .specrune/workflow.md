@@ -44,6 +44,9 @@ you actually read the files, not which binary did the reading.
    overwriting work you did not create, rewriting git history, force-pushing, or
    changing production configuration: state the impact and get the user's
    agreement first. Automatic commits the workflow itself requires are exempt.
+8. **After activation, run to archive.** Activating the task in 1.4 is the last
+   user confirmation. Once a task is `in_progress`, run Phase 2 and Phase 3
+   without stopping to ask; the user watches and can interrupt at any time.
 
 ## The data layer
 
@@ -330,6 +333,9 @@ Ask the user before this step. Activation is where the plan stops being a draft.
 
 Show the goal, the acceptance criteria and the slug; wait for a yes; then:
 
+This is the last confirmation: once activated, Phases 2-3 run to archive without
+asking; the user can interrupt at any time.
+
 1. set `status` to `in_progress` and fill `branch` with the current branch;
 2. write the task directory into `.specrune/.active-task`.
 
@@ -383,8 +389,22 @@ A round that edited code, specs, task artifacts or templates cannot be green —
 its verdict stays red and the next fresh round verifies the fix. Writing
 `review.md` is the only permitted write.
 
+A round is green only when it has no new blocker/major finding and every finding
+is terminal (`verified` / `rejected` / `deferred`). Minor/nit may be deferred with
+a reason; a blocker/major is never rejected or deferred — it stays open until
+fixed and verified by a fresh round.
+
 The checker records `Candidate: green|red`; the main session confirms it and
 records the final `Verdict`.
+
+Never ask the user: after activation the loop runs to green. Three red rounds
+are a **strategy checkpoint**, not a handoff — if round 3 is still red, stop
+repeating the same approach: re-read `prd.md`, the specs and the ledger, load
+`specrune-break-loop`, change the approach (roll back a wrong shape, add missing
+context to the manifests), then continue with fresh rounds. Only a hard deadlock
+— contradictory acceptance criteria or a missing credential/permission — ends
+the run: record the evidence in `review.md` and the session record and report it;
+never edit the acceptance criteria to force green.
 
 #### 2.3 Fix findings and re-review `[required · repeatable]`
 
@@ -392,9 +412,9 @@ Fix each open finding, append a fix record under it, then return to 2.2 with a
 new round. The fixer does not close findings — only the next fresh check can mark
 them verified.
 
-Default budget: **3 rounds**. Still red after round 3? Stop and hand the ledger to
-the user: extend the budget explicitly, accept or defer the remainder, or split a
-follow-up task. The cap is a circuit breaker, not a permanent ban.
+At the strategy checkpoint (3 red rounds) change the approach and keep going —
+never hand the ledger to the user. A blocker/major is fixed, not deferred or
+rejected; minor/nit may be deferred with a reason.
 
 #### 2.4 Rollback `[on demand]`
 
@@ -404,8 +424,8 @@ layer a correction on top of a wrong shape — the result reads as intentional.
 ## Phase 3: Finish
 
 Verify, update the specs the change made stale, commit, open the PR, then record
-and archive — all on the task branch, before it merges. Merging is the human's
-call.
+and archive — all on the task branch, before it merges, without further
+confirmation. Merging is the human's call.
 
 #### 3.1 Debug retrospective `[on demand]`
 
@@ -420,13 +440,19 @@ If this change introduced a pattern, contract or convention the specs do not
 describe, update them now — load `specrune-update-spec`. Read the target spec file
 before editing it: a duplicate section is worse than a missing one.
 
-Skip this when the change introduces nothing new. Updating specs for a typo fix
-makes the real changes harder to find.
+The trigger is decidable: if a spec sentence that exists today would be wrong
+after this change (command/flag/output contract, field format or boundary, error
+semantics, injection/install behavior), you owe the update. For an internal
+refactor, test fix or wording change, skip it and record "no spec sentence goes
+stale" in the session record. Updating specs for a typo fix is noise that makes
+the real spec changes harder to find.
 
 Before the mechanical gate, handle each structured decision summary and the
 `Promote:` candidates recorded in `review.md` — `specrune-update-spec` carries
-the four gates and the write rules. A failed or ambiguous promotion is reported
-and does not block the archive.
+the four gates and the write rules. Promote only a cross-task, long-lived,
+verifiable, currently valid rule with a clear target, conflict result and
+supersedes relation; otherwise keep it in the task record and record it in the
+session record — do not prompt or block archive.
 
 Then run the mechanical gate:
 
@@ -447,15 +473,17 @@ Commit the code and the spec updates together. A spec change without the code it
 describes cannot be reviewed.
 
 Then push the task branch and open the PR (`Closes #<issue>` in the body when the
-task is tracked online). Stop there: **merging is the user's action.** Do not run
+task is tracked online). Run straight through without asking. Stop there:
+**merging is the user's action.** Do not run
 `gh pr merge`, do not merge into the base branch, and never push to base. No
 remote or no PR flow? Skip this half and keep the commit on the task branch.
 
 #### 3.4 Record the session and archive `[required · once]`
 
-Load `specrune-finish-work`. Verify every acceptance criterion in `prd.md` first;
-the record claims what happened. Record and archive on the task branch, **before
-the PR merges**: those commits belong to this PR, not to two patches after it.
+Load `specrune-finish-work`. Verify every acceptance criterion in `prd.md` first,
+then run the finish chain without asking; the record claims what happened.
+Record and archive on the task branch, **before the PR merges**: those commits
+belong to this PR, not to two patches after it.
 
 Then, in this order — the record reads `task:` from the pointer, and archiving
 clears it:
