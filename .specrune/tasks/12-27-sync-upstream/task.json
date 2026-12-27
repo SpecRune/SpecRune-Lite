@@ -1,0 +1,24 @@
+{
+  "id": "12-27-sync-upstream",
+  "name": "12-27-sync-upstream",
+  "title": "同步 SpecRune 12-27 激活后自动闭环改动",
+  "description": "吸收上游 SpecRune 9198029a..24d7ef0d（12-27）的 human-on-the-loop 改动：任务激活后 Phase 2/3 自动跑到底、review 3 轮 red 改为策略检查点、Phase 3 spec 更新可判定触发；并在 Lite 的文本门禁里禁止旧停点回流。",
+  "status": "in_progress",
+  "priority": "P2",
+  "creator": "Jia Sui",
+  "assignee": "Jia Sui",
+  "createdAt": "2026-12-27",
+  "completedAt": null,
+  "branch": "feat/12-27-sync-upstream",
+  "parent": null,
+  "children": [],
+  "depends_on": [],
+  "decompose_reason": "一次同步：workflow 模板、技能、规格与门禁同批改完才自洽，拆开会让中间态出现相反指令。",
+  "relatedFiles": [
+    ".agents/skills/",
+    ".specrune/workflow.md",
+    ".specrune/spec/",
+    "scripts/check-repo.mjs"
+  ],
+  "notes": null
+}

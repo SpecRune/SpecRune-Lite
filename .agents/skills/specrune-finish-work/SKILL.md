@@ -6,9 +6,9 @@ description: Record the session, then archive the finished task. Use only AFTER 
 
 > **Project gate**: stop if the repository root lacks `.specrune/`; do not run any step of this skill.
 
-Wrap up the session: verify the tree, record the session, archive the finished
-task(s). Spec updates are not done here — load `specrune-update-spec` for
-those. Code commits are NOT done here — they belong to the workflow's commit
+Wrap up the session without asking the user: verify the tree, record the
+session, archive the finished task(s). Spec updates are not done here — load
+`specrune-update-spec` for those. Code commits are NOT done here — they belong to the workflow's commit
 step and must already be in history. That step is named, not numbered: numbers
 differ per workflow and a stale one points at the wrong step with no error.
 
@@ -21,9 +21,9 @@ git log --oneline -10
 ```
 
 Read the bound task's `task.json`, and check whether other tasks under
-`.specrune/tasks/` look finished. If some do, ask once — "These N tasks look
-done — archive them too this round? [y/N]", default no. The bound task is
-archived regardless.
+`.specrune/tasks/` look finished. Archive only the bound task; list any other
+completed tasks in the session record — do not ask. The bound task is archived
+regardless.
 
 ## Step 2: Classify dirty paths
 
@@ -31,10 +31,11 @@ Ignore `.specrune/tasks/` and `.specrune/sessions/`: this flow writes there.
 For the rest, decide whether each path is this task's work (cited in `prd.md` /
 the manifests, or in code areas of its scope) or another window's. Then:
 
-- **This task's work** — stop. Report the paths and send the user back to the
-  commit step. Do not `git commit` here and do not ask the user to.
+- **This task's work** — do not `git commit` here; send the run back to the
+  commit step in the same pass and report the paths.
 - **Unrelated** — report once and continue.
-- **Unsure** — ask once, then route by the answer.
+- **Unsure** — treat as unrelated: leave the paths untouched and note them in the
+  session record.
 
 ## Step 3: Record the session
 
@@ -42,7 +43,8 @@ Before recording, handle every structured decision summary — including the
 `Promote:` candidates a review round recorded in `review.md`. Promote only a
 cross-task, long-lived, verifiable, currently valid behavior rule when its
 target spec, conflict result, and supersedes relation are clear; otherwise keep
-the detail in the task record and prompt. Route mechanical facts to
+it in the task record and note it in the session record. Route mechanical facts
+to
 tests/assertions and leave a verification pointer in the spec block. Controlled
 promotion goes through `specrune-update-spec`, writes only the summary to an
 existing spec, preserves

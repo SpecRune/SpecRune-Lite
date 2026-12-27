@@ -132,7 +132,8 @@ not for discovering intent.
   only input to controlled promotion: only a cross-task, long-lived, verifiable,
   currently valid rule with an unambiguous target spec, conflict result, and
   supersedes relation may be auto-written to an existing spec. Do not scan or
-  extract the whole design; otherwise only prompt.
+  extract the whole design; otherwise keep it in the task record and note it in
+  the session record.
 - `implement.md` (complex tasks) — ordered checklist, validation commands,
   risky files/rollback points, pre-start checks; not a manifest replacement.
 
