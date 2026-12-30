@@ -15,12 +15,13 @@
 ### 命令面 {#check-command-surface}
 
 ```bash
-node .agents/skills/specrune-update-spec/scripts/spec-check.mjs [--repo <path>] [--json] [--verbose] [--quiet]
+node .agents/skills/specrune-update-spec/scripts/spec-check.mjs [--repo <path>] [--terms] [--json] [--verbose] [--quiet]
 ```
 
 | 旗标 | 作用 |
 |---|---|
 | `--repo <path>` | 指定仓库根；缺省走 `SPECRUNE_REPO` 环境变量，再缺省从当前目录向上找 `.specrune/` |
+| `--terms` | 只读词表投影：列出所有 `{#term-<word>}` 块（文件、行号、标题）及其块内 `避用`/`Avoid` 行（req:write-time-conflict#naming-drift）；围栏内不计；不产生 finding，退出码 0；配 `--json` 输出 `{terms:[...]}` |
 | `--json` | 机器可读：`findings` 数组 + `stats` 对象（形状见 req:consistency#json-shape） |
 | `--verbose` | 连 example 与 warning 级也逐条打印 |
 | `--quiet` | 保留逐条 finding，去掉末尾汇总行 |
@@ -169,7 +170,7 @@ token 过滤宁漏报不误报：含空格 / 通配 / `..` / `|` / 引号 / 括�
 ### 技能格式门禁 {#skill-format-gate}
 
 规格引用只是半个门禁。另一半在 `scripts/check-repo.mjs`（`task check`，本仓库的 CI 入口）。
-它检查 12 个 skill 自身的形状，十三项：
+它检查 12 个 skill 自身的形状，十四项：
 
 1. 每个 `specrune-*` 目录都有 `SKILL.md`，frontmatter 的 `name` 等于目录名。
 2. `description` 非空且不超过 1024 字节——超了模型侧的注册会截断，截断后的描述可能不再说明
@@ -193,6 +194,14 @@ token 过滤宁漏报不误报：含空格 / 通配 / `..` / `|` / 引号 / 括�
     （`hands the ledger to the user`、`stop and hand the ledger`、`needs the user's agreement`、
     `otherwise prompt`、`ask once`、`prompt only`、`stop and prompt`）。这些句子让模型停下来问
     用户，而契约要求激活后自动跑到底（req:task-model#autonomous-after-start）。
+14. 契约 token：难的重写最容易静默丢的契约句子，按「规则名 → 文件 → 必含 token」逐文件检查，缺任一
+    即红；每个 token 都能在 req:task-model#fan-out-review、req:write-time-conflict#naming-drift 里
+    找到对应契约：
+    - fan-out 只读评审：两份 workflow 与 `specrune-review/SKILL.md` 必含 `Fan-out read-only check`、
+      `Mode: fan-out`、`LensCandidate`；
+    - 术语块与命名漂移：两份 workflow、`before-dev`、`review`、`update-spec` 必含 `{#term-<word>}`；
+    - 词表查询：`before-dev`、`update-spec`、`code-spec-shape.md`、`write-time-conflict.md` 必含
+      `spec-check.mjs --terms`。
 
 第四项看着像洁癖，实际是最容易退化的地方——重写 skill 时复制旧句子，会带进一条"照抄就失败"
 的命令，而读者（Agent）会真的去执行它。
@@ -202,13 +211,15 @@ token 过滤宁漏报不误报：含空格 / 通配 / `..` / `|` / 引号 / 括�
 要装二进制、再判定工作流不可用，而本仓自己的检查当时看不到——旧门禁只扫 `.agents/skills`，
 `workflow.md` 不在扫程里（req:data/disk-format#workflow-shape）。
 
-**6–13 为什么不进 `spec-check.mjs`。** 那个脚本随技能下发，下游项目拿到的是同一份；而在下游项目里
+**6–14 为什么不进 `spec-check.mjs`。** 那个脚本随技能下发，下游项目拿到的是同一份；而在下游项目里
 `specrune-*` skill 是整份替换的副本，重装即覆盖（req:architecture#distribution）。在副本上查它的
 文本，等于给一份会被覆盖的文件立规矩。所以文本形状只属于本仓库门禁这一层
 （req:architecture#layers），产品脚本继续只负责引用能不能解析。
 
-**体积上限只许下调。** 当前上限：skills 155648 B（单文件 24576 B）、spec 135168 B（单文件
-20480 B）、`AGENTS.md` 4096 B，都是实测值向上取整到 4 KiB。基线的单位是**一次集中改动**，不是一次提交：
+**体积上限只许下调。** 当前上限：skills 163840 B（单文件 24576 B）、spec 139264 B（单文件
+20480 B）、`AGENTS.md` 4096 B，都是实测值向上取整到 4 KiB。2026-12-30 同步上游术语块与 fan-out
+契约时重定过一次（实测 skills 162807 B / spec 138920 B，单文件上限未变），上调理由写在
+`check-repo.mjs` 的注释里。基线的单位是**一次集中改动**，不是一次提交：
 按提交定会得到一个下一刀切不进去的上限——本仓实测连续两次撞在这上面。取整粒度是 4 KiB 而不是
 1 KiB：最大文件是 workflow 模板（约 22 KB），1 KiB 粒度只剩约 200 B 余量，等于用一条刚好的上限
 把后续改动全部判死刑。

@@ -1,6 +1,6 @@
 ---
 name: specrune-spec-health
-description: On-demand semantic health review of .specrune/spec — contradictions, stale assertions, unpaged concepts, missing cross-refs, data gaps. Use for 规范体检/规范健康度检查, before a rewrite, or periodically. NOT a CI gate. Also audits agent-facing prose a check could hold — agent 文本审核, 散文换测试.
+description: On-demand semantic health review of .specrune/spec — contradictions, stale assertions, unpaged concepts, term drift, missing cross-refs, data gaps. Use for 规范体检/规范健康度检查/术语漂移检查, before a rewrite, or periodically. NOT a CI gate. Also audits agent-facing prose a check could hold — agent 文本审核, 散文换测试.
 ---
 
 # specrune-spec-health
@@ -26,6 +26,7 @@ output is a per-item, human-auditable report; it never changes an exit code.
 | Stale assertion | a paragraph asserting X while a later block supersedes X, with no stale marker |
 | Missing page | a concept referenced repeatedly but owned by no section |
 | Missing cross-reference | two contracts that depend on each other and neither links the other |
+| Term drift | one concept under two names across packages/specs, or one name for two entities across a seam |
 | Data gap | a claim settleable by reading code, a file or the web, left as prose |
 | Unguarded rule | prose a script, linter or test could hold — a rule stated only as a sentence, with nothing going red when it is broken |
 | Orphan | already covered by `index-orphan` in `<skills>/specrune-update-spec/scripts/spec-check.mjs` — point at the gate, do not re-report |
@@ -47,6 +48,12 @@ output is a per-item, human-auditable report; it never changes an exit code.
 6. **Audit agent-facing prose through the reference** — to cut or review spec
    pages, project-owned skills, their references or root rule files, follow
    `references/prose-audit.md`.
+7. **Check vocabulary last** — run
+   `node <skills>/specrune-update-spec/scripts/spec-check.mjs --terms` and, for
+   each `Avoid` line, find where the forbidden spelling is used. The listing
+   projects live blocks; it audits recorded entries, not undiscovered synonyms —
+   empty means "nothing recorded", not "nothing drifted". Reusing a word in an
+   unrelated topic is not drift; the write-time table lets it pass.
 
 ## Rules
 

@@ -3,7 +3,7 @@
 SpecRune in a project is three things: skills an agent reads, files a project
 owns, and two small scripts. The boundary tells you where a change belongs.
 
-## 1. Skills — `~/.agents/skills/specrune-*/`
+## 1. Skills — the host's global skill root or `.agents/skills/specrune-*/`
 
 Each skill is a `SKILL.md` plus `references/` and sometimes `scripts/` and
 `assets/`. The agent decides to load one from its `description`, then follows

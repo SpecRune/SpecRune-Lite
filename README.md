@@ -14,7 +14,7 @@
 
 ## 装到自己的项目
 
-1. 装技能：`npx skills add SpecRune/SpecRune-Lite -g`（装到 `~/.agents/skills/`，全局共用），或把 `.agents/skills/` 复制进项目。
+1. 装技能：`npx skills add SpecRune/SpecRune-Lite -g`（装到宿主自己的全局 skill 目录，路径见 `specrune-meta` 的 hosts 参考），或把 `.agents/skills/` 复制进项目的 `.agents/skills/`。
 2. 跑 `specrune-setup`：复制 `assets/` 生成 `.specrune/`，并在 `AGENTS.md` 追加一段启动说明。`npx skills` 不认模板和这段话，这步必须由 Agent 在本机跑一次。
 3. 之后每次开工跑 `specrune-next`。
 
@@ -28,7 +28,7 @@
 | `specrune-brainstorm` | 模糊需求 → `prd.md` / `design.md` + 任务目录 |
 | `specrune-research` | 单问题取证，报告写进任务 `research/` |
 | `specrune-before-dev` | 动手前的边界声明与上下文清单 |
-| `specrune-review` | 独立评审，Candidate/Verdict 分离，最多 3 轮 |
+| `specrune-review` | 独立评审，Candidate/Verdict 分离，只读 fan-out，3 轮换思路 |
 | `specrune-finish-work` | 会话记录、收尾、归档 |
 | `specrune-update-spec` | 把学到的契约写进规范，带 `spec-check.mjs` 闸门 |
 | `specrune-setup` | 初始化项目 / 重建规格 |

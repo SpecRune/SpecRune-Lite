@@ -39,7 +39,9 @@
 |---|---|---|
 | 同题、同规 | 重复 | **不另起一块**：扩写既有块，或加一行 `req:` 指针 |
 | 同题、异规 | **冲突** | **先裁决再写**：定哪一份权威，把败方改成 `req:` 指针或标废弃，在新块留取代行。绝不留下两条现行描述 |
-| 同词、异题 | 非冲突 | 放行 |
+| 同词、异题（两处语境互不相干） | 非冲突 | 放行 |
+| 同词、同域两义（同一 seam 两侧各指一个实体） | **漂移** | **归一**：两侧各起一个名字，在各自归属的文件写 `{#term-<word>}` 块，`Avoid` 行互列对方拼法 |
+| 同概念、异名（一个实体两个拼法） | **漂移** | **归一**：写成 `{#term-<word>}` 块，`Avoid` 行列出要禁用的拼法；他处改用这一个名字 |
 
 **R3 supersedes 的显式形态**
 
@@ -51,6 +53,23 @@
   `> 已被 req:<file>#<slug> 取代（YYYY-MM-DD）；正文保留为历史。`。
 
 形态取「块内一行 + 旧块墓碑」而非外挂数据结构：正文本身是权威，取代关系必须**就地**可读。
+
+## 术语块与词表 {#naming-drift}
+
+一个概念有两种拼法时，写成普通 spec 块：标题加 `{#term-<word>}` 锚点，块内一行
+**避用**（`Avoid`）列出要禁用的拼法；写在哪、怎么写见
+`specrune-update-spec/references/code-spec-shape.md`。
+
+触发权在 agent，不在用户：阅读、实现或评审中一遇到漂移（同概念异名，或同词跨 seam
+两义）就记下来——主会话当场写块，子代理报告给主会话——不等用户点名，也不等收尾的
+spec 更新检查点。`before-dev` 用 `spec-check.mjs --terms` 对齐已有拼法，`review` 的命名漂移项记
+`Promote:` 候选，`update-spec` 与收尾步骤负责落块；只有一种拼法的词不建块。
+
+词表由 `node <skills>/specrune-update-spec/scripts/spec-check.mjs --terms` 派生（只读投影，与
+闸门共用标题/锚点解析与围栏排除，围栏内的示例不计入）。它保证的是**随时可查**，不是**会被查**：
+机制防的是已列别名的再次使用，不负责发现新别名；`term-` 是约定前缀，不是保留命名空间；
+`anchor-duplicate` 只比单文件，同一 `{#term-<word>}` 出现在两个文件仍通过闸门——一概念一块靠审阅与
+体检发现。
 
 ## 校验与错误矩阵 {#write-time-validation}
 
@@ -77,9 +96,9 @@
 - **取代行负例**：`spec-check.mjs` 把每一行 `req:<file>#<slug>` 都当普通锚点引用校验，
   指向不存在的锚点即报 `anchor-ref` 并让退出码为 1；取代行没有专用解析代码，也就没有
   「忘了给取代行加校验」这回事。
-- **技能 ↔ 规范一致**：没有测试守着这一条了。`scripts/check-repo.mjs`（`task check`）只查
-  req:consistency#skill-format-gate 列出的那些机械事实——**它不看 SKILL.md 与本文件的表述是否一致**。
-  约定靠两侧同时改：`specrune-update-spec` 的 SKILL.md 里写着写入前检索与 `取代：` 形态，
-  本文件是它的展开；改任一侧时人工核对另一侧。这是放弃 CLI 的直接代价，写在这里而不是假装有守护。
+- **技能 ↔ 规范一致**：`scripts/check-repo.mjs`（`task check`）的契约 token 规则要求两份 workflow、
+  `specrune-before-dev`、`specrune-review`、`specrune-update-spec` 与 `code-spec-shape.md` 保留
+  `{#term-<word>}` 与 `spec-check.mjs --terms` 的写法（req:consistency#skill-format-gate）；
+  它不判两侧语义是否一致，约定靠两侧同时改。
 - **技能副本一致**：嵌入源随 CLI 一起删掉了，`.agents/skills/**` 现在是唯一一份，不存在
   「改技能忘了同步副本」的问题。

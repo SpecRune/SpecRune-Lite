@@ -20,7 +20,11 @@
  * Only `error` affects the exit code. A gate that is always red trains everyone
  * to ignore it, so warnings and examples are reported and never fatal.
  *
- * Usage: node spec-check.mjs [--repo <path>] [--json] [--verbose] [--quiet]
+ * Term projection: `--terms` lists every block whose heading carries a
+ * `{#term-<word>}` anchor, with the `Avoid` line its body forbids. It is a
+ * read-only listing, not a finding class, and never changes the exit code.
+ *
+ * Usage: node spec-check.mjs [--repo <path>] [--json] [--verbose] [--quiet] [--terms]
  * Read-only: it never writes, and never shells out.
  */
 
@@ -98,6 +102,7 @@ const GO_IDENT_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const ENV_LEAD_RE = /^(\$[A-Za-z_][A-Za-z0-9_]*|%[A-Za-z_][A-Za-z0-9_]*%)/;
 const LINE_ANCHOR_RE = /^\d+(?:[/-]\d+)*$/;
 const HEADING_ANCHOR_RE = /\{#([a-z0-9-]+)\}/g;
+const TERM_SLUG_RE = /^term-(.+)$/;
 const BARE_LINE_ANCHOR_RE = /^(.+):(\d+(?:[/-]\d+)*)$/;
 const INDEX_TABLE_RE = /^\|\s*\[/;
 const INDEX_LINK_RE = /\]\(([^)]+\.md)\)/g;
@@ -1114,18 +1119,19 @@ function resolveRepoRoot(explicit) {
   }
 }
 
-const USAGE = `usage: node spec-check.mjs [--repo <path>] [--json] [--verbose] [--quiet]
+const USAGE = `usage: node spec-check.mjs [--repo <path>] [--terms] [--json] [--verbose] [--quiet]
 
   --repo <path>  repo root to check (default: $SPECRUNE_REPO, else the nearest
                  ancestor directory containing .specrune/)
-  --json         machine-readable findings and stats
+  --terms        list {#term-<word>} blocks and their Avoid lines instead of gating
+  --json         machine-readable findings and stats (with --terms: {terms:[...]})
   --verbose      list path-example findings and warnings too
   --quiet        findings only, no summary
 
 exit 0 when there are no error-severity findings, 1 otherwise.`;
 
 function parseArgs(argv) {
-  const opts = { repo: null, json: false, verbose: false, quiet: false, help: false };
+  const opts = { repo: null, json: false, verbose: false, quiet: false, terms: false, help: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--repo") {
@@ -1135,10 +1141,73 @@ function parseArgs(argv) {
     } else if (arg === "--json") opts.json = true;
     else if (arg === "--verbose") opts.verbose = true;
     else if (arg === "--quiet") opts.quiet = true;
+    else if (arg === "--terms") opts.terms = true;
     else if (arg === "-h" || arg === "--help") opts.help = true;
     else throw new Error(`unknown argument: ${arg}`);
   }
   return opts;
+}
+
+/**
+ * Every `{#term-<word>}` heading block, with the Avoid line inside it. Fenced
+ * examples are quoted material, not declarations; the block ends at the next
+ * heading of the same or higher level.
+ */
+function collectTerms(specs) {
+  const terms = [];
+  for (const sf of specs) {
+    if (isGateExcluded(sf.path)) continue;
+    const lines = sf.content.split("\n");
+    const live = new Set();
+    fencedLines(sf.content, (lineNo) => live.add(lineNo));
+    for (let i = 0; i < lines.length; i++) {
+      if (!live.has(i + 1)) continue;
+      const heading = lines[i].trim();
+      const level = headingLevel(heading);
+      if (!level) continue;
+      for (const m of allMatches(HEADING_ANCHOR_RE, heading)) {
+        const tm = TERM_SLUG_RE.exec(m[1]);
+        if (!tm) continue;
+        let avoid = "";
+        for (let j = i + 1; j < lines.length; j++) {
+          if (!live.has(j + 1)) continue;
+          const inner = lines[j].trim();
+          const innerLevel = headingLevel(inner);
+          if (innerLevel && innerLevel <= level) break;
+          const av = /^\*\*(?:避用|Avoid)[^*]*\*\*\s*(?:[（(][^）)]*[）)])?\s*[：:]?\s*(.*)$/.exec(inner);
+          if (av) {
+            avoid = av[1].trim();
+            break;
+          }
+        }
+        terms.push({
+          word: tm[1],
+          file: sf.path,
+          line: i + 1,
+          heading: heading.replace(HEADING_ANCHOR_RE, "").trim(),
+          avoid,
+        });
+      }
+    }
+  }
+  terms.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
+  return terms;
+}
+
+function runTerms(opts) {
+  const root = resolveRepoRoot(opts.repo);
+  const io = makeIO(root);
+  EXTRA_EXCLUDED_TREES = readSpecCheckConfig(io).exclude;
+  return { root, terms: collectTerms(listSpecs(io)) };
+}
+
+function formatTerms(terms) {
+  if (terms.length === 0) return "no term blocks recorded.\n";
+  const lines = terms.map((t) => {
+    const head = `{#term-${t.word}}  ${t.file}:${t.line}  ${t.heading}`;
+    return t.avoid ? `${head}  避用：${t.avoid}` : head;
+  });
+  return lines.join("\n") + "\n";
 }
 
 function run(opts) {
@@ -1241,6 +1310,20 @@ function main() {
   }
   if (opts.help) {
     process.stdout.write(USAGE + "\n");
+    return 0;
+  }
+
+  if (opts.terms) {
+    let listed;
+    try {
+      listed = runTerms(opts);
+    } catch (err) {
+      process.stderr.write(`spec-check: ${err.message}\n`);
+      return 2;
+    }
+    process.stdout.write(
+      opts.json ? JSON.stringify({ terms: listed.terms }, null, 2) + "\n" : formatTerms(listed.terms),
+    );
     return 0;
   }
 

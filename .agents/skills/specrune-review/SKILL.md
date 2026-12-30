@@ -31,6 +31,7 @@ If you are the dispatched check sub-agent:
 - Do not create, start, finish, or archive tasks; do not commit.
 - Do not edit specs. Report spec drift to the parent; the main session decides whether to load `specrune-update-spec`.
 - Fix mechanical and local issues in scope when your role allows edits; otherwise report them. For design or judgment calls, report the evidence and stop.
+- In a fan-out round you are one read-only lens: edit nothing, write no `review.md`, return only your lens report and `LensCandidate: green|red`, never a `Candidate` or `Verdict`.
 - If the curated context is missing or incomplete, report it before task-dependent work.
 
 ## Handing it over
@@ -131,6 +132,10 @@ Rules:
   the round; the main session records the final `Verdict: green|red` after
   confirming it. Writing `review.md` is a ledger write, not a code or
   task-artifact edit.
+- **Fan-out round records**: a fan-out round adds `Mode: fan-out (requirements,
+  engineering)` and one `LensCandidate: green|red` line per lens to its
+  `Rounds` block; `Candidate` and `Verdict` are then written by the main session,
+  not by a lens (see *Fan-out read-only check*).
 
 ### Every round
 
@@ -153,15 +158,19 @@ A round is green only when all of these hold:
    from the ledger, not from the previous round's memory.
 2. The round edited no code, specs, task artifacts, or templates. The only
    permitted write is `review.md`; writing the ledger does not make the round
-   red. If it fixed a mechanical or local issue outside the ledger, its verdict
-   stays **red** and the ledger says the edits need a fresh round. **A round
-   that edited code or artifacts cannot be green.**
+   red. In a fan-out round both read-only lenses write nothing and the main
+   session is the sole writer of `review.md`. If it fixed a mechanical or local
+   issue outside the ledger, its verdict stays **red** and the ledger says the
+   edits need a fresh round. **A round that edited code or artifacts cannot be
+   green.**
 3. It has no new blocker/major finding.
 4. Every finding in the ledger is terminal: `verified`, `rejected` or
    `deferred`. `open` and `fixed` are still unfinished.
 5. The check agent records `Candidate: green` for the round; the main session
    confirms it and records the final `Verdict: green`. A check agent never
-   records the final verdict and never declares the task green or finished.
+   records the final verdict and never declares the task green or finished. In a
+   fan-out round the main session records `Candidate` and `Verdict` only after
+   confirming both lens candidates and their coverage.
 
 Minor/nit may be deferred by the reviewer with a reason. A blocker/major is
 never rejected or deferred — it stays open until fixed and verified.
@@ -175,6 +184,54 @@ round is executed by the **implement** sub-agent. It reads the open findings in
 `Proof:` line (see `Status`). It does not close findings — only the next fresh
 check can mark them `verified`. When the host has no implement sub-agent — or you
 are running single-agent — the main session executes the fix round itself.
+
+### Fan-out read-only check
+
+Default is the single check above. When the change is large, spans
+requirements/specs and engineering quality, the host can truly start two
+sub-agents concurrently, and dispatch is not inline, the same round runs two
+fresh **read-only** check lenses against one frozen diff: `requirements` and
+`engineering`. Small or single-dimension changes, inline checks, and hosts that
+cannot start two sub-agents concurrently keep the single-check path — never run
+two lenses sequentially and call it parallel.
+
+- `requirements` — acceptance criteria landed one by one, scope discipline,
+  `check.jsonl` specs and platform contracts, spec sync and promotion
+  candidates, requirement-to-behavior/test trace.
+- `engineering` — code quality, lint/type-check/focused tests, test coverage and
+  strength, regression/boundary/platform assumptions, cross-layer data flow,
+  reuse, imports and same-layer consistency.
+
+Before dispatch the main session assigns every existing `open` / `fixed` finding
+to exactly one lead lens and gives both the task path, round, diff baseline, lens
+and the read-only instruction. The default check command runs in the
+`engineering` lens; `requirements` runs only targeted read-only commands when
+acceptance cannot be settled by reading code and specs:
+
+```text
+Skill: specrune-review
+Task: .specrune/tasks/<MM-DD-slug>
+Round: N   Diff: <base>..HEAD (frozen)
+Lens: requirements | engineering
+Mode: fan-out read-only — do not edit any file, `review.md` included
+Assigned findings: <ids, or none>
+Report: Lens, Coverage, Existing findings, Findings, Checks, LensCandidate: green|red
+```
+
+Both lenses are strictly read-only: they edit no code, specs, task artifacts,
+templates or `review.md`, and never write `Candidate` or `Verdict`. They return
+only their report and `LensCandidate: green|red`. A missing, failed, timed-out or
+partial lens makes the round ineligible for green: retry the missing lens, fall
+back to one full single check for that round, or record red and rerun. An edited
+file or a changed diff invalidates the round: record red, discard the results,
+and open a new fresh round once the worktree is stable — never rescue it with a
+same-round single check. The main session waits for both, checks coverage and
+that the diff did not change, merges duplicates with the higher severity and a
+stable id, and is the sole writer of `review.md`: it records
+`Mode: fan-out (requirements, engineering)` with both `LensCandidate` lines, and
+only then records `Candidate` and `Verdict`. When the two lenses disagree, decide
+on evidence, not a majority vote; an unresolved gap is settled by a single-check
+tie-break or a red rerun.
 
 ### Strategy checkpoint
 
@@ -237,6 +294,10 @@ changed behavior → existing tests updated.
 `specrune-update-spec`. The wrap-up itself (record the session, then archive)
 belongs to `specrune-finish-work`, not here. A dispatched check sub-agent
 reports the drift instead of editing specs.
+
+**Naming drift** — one concept two names, or one word two entities: record
+`Promote: <term> → <spec>#term-<word>` on the round's `Promote:` line; the
+`{#term-<word>}` block is written by `specrune-update-spec`, never in a round.
 
 **Scope discipline** — no tidying the task did not require, no abstraction or
 extension point for a case that does not exist, no fallback for a state that

@@ -14,7 +14,7 @@ repository is not assumed available.
 
 | Piece | Lives in | Owner |
 |---|---|---|
-| Skills | `~/.agents/skills/specrune-*/` (global) or `.agents/skills/specrune-*/` (project) | installed, replaced wholesale on upgrade |
+| Skills | the host's global skill root (see `references/hosts.md`) or `.agents/skills/specrune-*/` (project) | installed, replaced wholesale on upgrade |
 | Workflow + data | `.specrune/` | the project, from day one |
 | Scripts | `<skill>/scripts/*.mjs` | installed with the skill |
 

@@ -84,6 +84,13 @@ a convenient one.
    goal. If the project keeps a `spec/guides/index.md`, read it too; the scaffold
    does not create one, so its absence is normal.
 
+   Align spellings before writing:
+   `node <skills>/specrune-update-spec/scripts/spec-check.mjs --terms` lists every
+   recorded concept and the spellings its `Avoid` line forbids; use the canonical
+   name. Naming drift (one concept two names, or one word two entities) → a
+   `{#term-<word>}` block in the owning file now via `specrune-update-spec`
+   (a sub-agent reports it to the parent); never wait for the user.
+
    Skip the files the task already lists in `implement.jsonl` only if you have
    read them; the manifest says what the task needs, not what you inherited.
 
