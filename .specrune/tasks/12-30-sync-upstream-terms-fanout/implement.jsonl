@@ -1,0 +1,5 @@
+{"file": ".specrune/spec/write-time-conflict.md", "reason": "术语块与命名漂移契约落在写入时冲突判定表"}
+{"file": ".specrune/spec/task-model.md", "reason": "review fan-out 契约归属任务模型"}
+{"file": ".specrune/spec/consistency.md", "reason": "命令面、门禁清单与体积上限需同步"}
+{"file": ".specrune/spec/guides/quality-guidelines.md", "reason": "文档按读者分面新增"}
+{"file": ".specrune/spec/index.md", "reason": "规格覆盖表需随新块更新"}

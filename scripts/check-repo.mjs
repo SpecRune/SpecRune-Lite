@@ -63,9 +63,15 @@ const problems = [];
 // rules (22138 B, over the old 20480 B per-file ceiling) and the spec gained the
 // `autonomous-after-start` block (consistency.md 16743 B, over 16384 B).
 // Re-measured: skills 151857 B, spec 132311 B.
+//
+// Raised again on 2026-12-30 for the upstream terms + fan-out sync: the workflow
+// template gained the fan-out review paragraph (24101 B, still under the 24576
+// per-file ceiling), the skills and spec totals grew from the term-block and
+// fan-out contracts. Re-measured: skills 162807 B, spec 138920 B; per-file
+// ceilings unchanged.
 const AGENT_TEXT_CLASSES = {
-  skills: { dirs: [SKILLS_DIR], perFile: 24576, total: 155648 },
-  spec: { dirs: [path.join(ROOT, '.specrune', 'spec')], perFile: 20480, total: 135168 },
+  skills: { dirs: [SKILLS_DIR], perFile: 24576, total: 163840 },
+  spec: { dirs: [path.join(ROOT, '.specrune', 'spec')], perFile: 20480, total: 139264 },
   root: { dirs: [path.join(ROOT, 'AGENTS.md')], perFile: 4096, total: 4096 },
 };
 
@@ -397,6 +403,11 @@ function selfTest() {
 
   wants('围栏/缩进四格不开启围栏', placeholderProblems('    ```\n- TODO\n'), '占位符条目');
 
+  const groups = [{ name: '契约', tokens: ['T1', 'T2'], files: ['a.md', 'b.md'] }];
+  wants('契约 token/缺失', contractTokenProblems([{ rel: 'a.md', text: 'T1 T2' }, { rel: 'b.md', text: 'T1' }], groups), '缺少契约 token T2');
+  wants('契约 token/缺文件', contractTokenProblems([{ rel: 'a.md', text: 'T1 T2' }], groups), '缺少文件 b.md');
+  quiet('契约 token/齐全', contractTokenProblems([{ rel: 'a.md', text: 'T1 T2' }, { rel: 'b.md', text: 'T1 T2' }], groups));
+
   return failures;
 }
 
@@ -598,6 +609,76 @@ function checkWorkflowTemplates() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Contract tokens — rules that must survive a rewrite of the files carrying them
+// ---------------------------------------------------------------------------
+//
+// A negative pattern catches an old sentence coming back; this catches a new
+// sentence quietly dropping the rule that replaced it. Each group is one
+// contract, its tokens, and the files that must carry them.
+
+const CONTRACT_TOKEN_GROUPS = [
+  {
+    name: 'fan-out 只读评审',
+    tokens: ['Fan-out read-only check', 'Mode: fan-out', 'LensCandidate'],
+    files: [
+      '.agents/skills/specrune-setup/assets/workflow.md',
+      '.specrune/workflow.md',
+      '.agents/skills/specrune-review/SKILL.md',
+    ],
+  },
+  {
+    name: '术语块与命名漂移',
+    tokens: ['{#term-<word>}'],
+    files: [
+      '.agents/skills/specrune-setup/assets/workflow.md',
+      '.specrune/workflow.md',
+      '.agents/skills/specrune-before-dev/SKILL.md',
+      '.agents/skills/specrune-review/SKILL.md',
+      '.agents/skills/specrune-update-spec/SKILL.md',
+    ],
+  },
+  {
+    name: '词表查询',
+    tokens: ['spec-check.mjs --terms'],
+    files: [
+      '.agents/skills/specrune-before-dev/SKILL.md',
+      '.agents/skills/specrune-update-spec/SKILL.md',
+      '.agents/skills/specrune-update-spec/references/code-spec-shape.md',
+      '.specrune/spec/write-time-conflict.md',
+    ],
+  },
+];
+
+function contractTokenProblems(docs, groups) {
+  const out = [];
+  const byRel = new Map(docs.map((doc) => [doc.rel, doc.text]));
+  for (const group of groups) {
+    for (const file of group.files) {
+      const text = byRel.get(file);
+      if (text === undefined) {
+        out.push(`${group.name}: 缺少文件 ${file}`);
+        continue;
+      }
+      for (const token of group.tokens) {
+        if (!text.includes(token)) out.push(`${group.name}: ${file} 缺少契约 token ${token}`);
+      }
+    }
+  }
+  return out;
+}
+
+function checkContractTokens() {
+  const docs = classDocs([
+    SKILLS_DIR,
+    path.join(ROOT, '.specrune', 'spec'),
+    path.join(ROOT, '.specrune', 'workflow.md'),
+  ]);
+  for (const problem of contractTokenProblems(docs, CONTRACT_TOKEN_GROUPS)) {
+    problems.push(`契约 token: ${problem}`);
+  }
+}
+
 function runSpecCheck() {
   const result = spawnSync(process.execPath, [SPEC_CHECK, '--repo', ROOT, '--quiet'], { encoding: 'utf8' });
   const output = (result.stdout || '').trim();
@@ -625,6 +706,7 @@ checkLinks();
 checkCliSurface();
 checkWorkflowTemplates();
 checkStaleStops();
+checkContractTokens();
 checkTextBudgets();
 checkPlaceholders();
 checkAbsenceReports();

@@ -105,8 +105,10 @@ scripts/check-repo.mjs           第三层：本仓库门禁（不是产品的�
 
 ## 发行物 {#distribution}
 
-**复制 `.agents/skills/` 就是安装。** 项目级放 `<repo>/.agents/skills/`，全局放 `~/.agents/skills/`；
-各宿主实际读取哪些位置见 `.agents/skills/specrune-meta/references/hosts.md`。
+**复制 `.agents/skills/` 就是安装。** 项目级放 `<repo>/.agents/skills/`；全局按宿主落各自的原生 skill 目录
+（Codex `~/.agents/skills/`、Pi `~/.pi/agent/skills/`、OpenCode `~/.config/opencode/skills/`、DSH
+`<DSH_HOME>/skills/`、Claude Code `~/.claude/skills/`），不再跨宿主共用 `~/.agents/skills/`；
+各宿主读取哪些位置见 `.agents/skills/specrune-meta/references/hosts.md`。
 
 没有版本号文件、没有哈希清单、没有自更新。判断"装的是哪一版"靠 git 历史；改动落在本地就留在
 本地，重装会覆盖——没有 merge，也没有"保留用户修改"的承诺（req:scope#not-in-scope）。

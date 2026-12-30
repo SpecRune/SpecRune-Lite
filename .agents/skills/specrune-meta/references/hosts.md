@@ -9,29 +9,40 @@ configuration behind your back.
 
 | Scope | Path | Use when |
 |---|---|---|
-| Global | `~/.agents/skills/specrune-*/` | one install, every project (recommended) |
 | Project | `.agents/skills/specrune-*/` | the project pins a version, or you want it in the repo |
+| Global | the host's own skill root (table below) | one install, every project (recommended) |
 
-Both work for the hosts below that read the shared `.agents/skills/` layer. A
-project copy shadows nothing globally — an agent that reads the project file
+Project skills are shared: Pi, OpenCode v2, Codex and DSH all read
+`.agents/skills/`. Global installs are not shared across hosts — each host reads
+its own native skill root:
+
+| Host | Global skill root | Project |
+|---|---|---|
+| Codex | `~/.agents/skills/` | `.agents/skills/` |
+| Pi | `~/.pi/agent/skills/` | `.agents/skills/` |
+| OpenCode v2 | `~/.config/opencode/skills/` | `.agents/skills/` (`.opencode/skills/` stays empty: a skill with the same id there would shadow it) |
+| DSH | `<DSH_HOME>/skills/` (default `~/.dsh/skills/`) | `.agents/skills/` |
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+
+A project copy shadows nothing globally — an agent that reads the project file
 gets the project's version, which is usually what you want when you put one
 there.
 
 Skills and `workflow.md` write script paths as
 `<skills>/specrune-update-spec/scripts/spec-check.mjs`. `<skills>` is whichever
-of the two directories above contains the installed skills, so the same text
-works for a project copy and a global one. Resolve it before running the
-command; if neither path has the file, say so instead of skipping the gate.
+directory above contains the installed skills, so the same text works for a
+project copy and a global one. Resolve it before running the command; if none
+has the file, say so instead of skipping the gate.
 
 ## Per host
 
 | Host | Reads skills from | Notes |
 |---|---|---|
-| OpenCode v2 | `.agents/skills/` (project and global layer) | nothing to configure; a skill with the same id under `.opencode/skills/` would shadow it |
-| Pi | `.agents/skills/` (project first, then `~/.agents/skills/`) | this is why the extension used to exist; the files alone are enough now |
-| Codex | `.agents/skills/` | the agent reads `SKILL.md` with its file tools |
-| Claude Code | `~/.claude/skills/` or `.claude/skills/` | link or copy the `specrune-*` directories there; it does not read `.agents/` |
-| DSH | `<DSH_HOME>/skills/` | same — link or copy |
+| OpenCode v2 | `.agents/skills/` (project) and `~/.config/opencode/skills/` (global) | nothing to configure; `.opencode/skills/` stays empty |
+| Pi | `.agents/skills/` (project) and `~/.pi/agent/skills/` (global) | this is why the extension used to exist; the files alone are enough now |
+| Codex | `.agents/skills/` (project) and `~/.agents/skills/` (global) | the agent reads `SKILL.md` with its file tools |
+| Claude Code | `.claude/skills/` (project) or `~/.claude/skills/` (global) | link or copy the `specrune-*` directories there; it does not read `.agents/` |
+| DSH | `<DSH_HOME>/skills/` | same — link or copy; project layer `.agents/skills/` |
 
 The one thing that used to need a plugin was telling the agent *which* skill to
 load at the start of a session. Two things carry that now, and they fail

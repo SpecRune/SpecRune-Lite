@@ -113,6 +113,37 @@ path 按无关处理并记录。
 守护：`scripts/check-repo.mjs` 禁止旧停点回流到技能与两份 workflow 模板
 （req:consistency#skill-format-gate）。
 
+## 评审的并行只读 fan-out {#fan-out-review}
+
+单 check 是默认：一轮一个 check，可按契约写 `review.md`。只有同时满足「改动足够大、跨需求/规范
+与工程质量两个维度、宿主能真正同时启动两个子代理、派发不是 inline」时，同一轮才可在同一冻结
+diff 上并发两个**只读** check 视角：
+
+- **两个固定视角**：`requirements`（验收标准逐项落地、范围纪律、`check.jsonl` 规范与平台契约、
+  spec sync 与提升候选、需求到行为/测试追踪）与 `engineering`（代码质量、lint/类型检查/聚焦测试、
+  测试覆盖与强度、回归/边界/平台假设、跨层数据流/复用/导入/同层一致性）。派发前主会话把每个
+  `open`/`fixed` 旧 finding 恰好分给一个主责视角；检查命令默认由 `engineering` 跑，`requirements`
+  只在验收无法靠读代码/规范确认时运行针对性只读命令。
+- **冻结 diff 与严格只读**：主会话先确认没有其它写入者、选定本轮 diff 基线与轮次，再同轮并发派发。
+  两个视角不改源码、测试、规范、任务工件、模板或 `review.md`；只返回视角报告
+  （`Lens`、`Coverage`、`Existing findings`、`Findings`、`Checks`）与 `LensCandidate: green|red`，
+  不写最终 `Candidate` / `Verdict`、不互相派发。
+- **主会话唯一写账本与裁决**：等两个视角都返回，核对覆盖无缺口、diff 未变，合并重复、严重度取高者，
+  沿用稳定 id 或从下一个 `F#` 单调分配；两视角冲突按证据裁决，不搞多数通过。`review.md` 的
+  `Rounds` 里记 `Mode: fan-out (requirements, engineering)` 与两条 `LensCandidate`，之后再记
+  `Candidate` / `Verdict`，账本仍 append-only、旧账本无需迁移。
+- **降级与无效轮**：任一视角缺失、失败、超时或部分覆盖，该轮不能判绿——重试缺失视角、改派单 check
+  完成本轮，或记 red 重跑。视角写了文件或 diff 在轮中变化，该轮无效：记 red、丢弃结果，待工作树
+  稳定后重开新轮，不得同轮改派单 check 洗成有效轮。小改动、单一维度、inline 或宿主不能并发时走
+  单 check，禁止两个视角顺序跑一遍冒充并行。
+
+非目标：不新增超过两个视角或无界 fan-out、可写多 check 并发、同任务多 implement 并行、调度器、
+队列或文件锁；并发仍归宿主工具。技能侧的执行清单与派发模板见 `specrune-review`，触发与降级同文见
+`workflow.md` 2.2。
+
+守护：`scripts/check-repo.mjs` 的契约 token 规则要求两份 workflow 与 `specrune-review` 都保留
+`Fan-out read-only check`、`Mode: fan-out`、`LensCandidate`（req:consistency#skill-format-gate）。
+
 ## 工件 {#artifacts}
 
 任务目录里的四种文件，各有承重职责：

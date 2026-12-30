@@ -85,6 +85,13 @@ PR 描述里暗示跑过它们。
 - **frontmatter 的 `description` 是发现契约**：宿主靠它决定要不要加载这个技能，写清"什么时候用"
   而不是"这是什么"。
 
+## 文档按读者分面 {#doc-audience}
+
+文档必须分清读者再下笔：`README.md` 只面向使用 SpecRune 的人（及其宿主 agent），写用户能看到的
+价值、安装与使用流程，不写源码仓库开发流程或内部指标；贡献与开发流程归 `CONTRIBUTING.md`，
+宿主安装细节归 `.agents/skills/specrune-meta/references/hosts.md`，行为契约归 `.specrune/spec/`。面向用户的
+操作流程以用户/agent 可做的动作表述，不要求用户手敲命令；实现机制与命令细节留在对应文档。
+
 ## 分支纪律：禁止直接在 main 提交 {#branch-discipline}
 
 **不在 `main` 上直接提交。** 直接提交没有主题边界，不能按分支审查，也不能整体回滚。

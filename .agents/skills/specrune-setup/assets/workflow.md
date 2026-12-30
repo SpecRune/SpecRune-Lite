@@ -396,6 +396,28 @@ fixed and verified by a fresh round.
 The checker records `Candidate: green|red`; the main session confirms it and
 records the final `Verdict`.
 
+Fan-out read-only check: when the change is large, spans requirements/specs and
+engineering quality, the host can truly start two sub-agents concurrently, and
+dispatch is not inline, the same round dispatches two fresh read-only check
+lenses against one frozen diff: one lens `requirements`, one lens `engineering`.
+Before dispatch, assign every existing open/fixed finding to exactly one lead
+lens, and give both the task path, round, diff baseline, lens and read-only
+instruction. Both lenses are strictly read-only: they edit no files and write no
+`review.md`; they return only their lens report and `LensCandidate: green|red`
+and never write `Candidate` or `Verdict`. The main session waits for both,
+checks coverage and that the diff did not change, and is the sole writer of
+`review.md`: it merges duplicates, records `Mode: fan-out (requirements,
+engineering)` with both lens candidates, and only then records `Candidate` and
+`Verdict`. A missing, failed, timed-out or partial lens makes the round
+ineligible for green: retry the missing lens or fall back to one full single
+check for that round, or record red and rerun. An edited file or a changed diff
+invalidates the round: record red, discard the results, and open a new fresh
+round once the worktree is stable; never rescue it with a same-round single
+check. Small or single-dimension changes, inline checks, and hosts that cannot
+start two sub-agents concurrently keep the single-check path above; never run
+two lenses sequentially and call it parallel. Lens duties and the dispatch
+templates live in `specrune-review`.
+
 Never ask the user: after activation the loop runs to green. Three red rounds
 are a **strategy checkpoint**, not a handoff — if round 3 is still red, stop
 repeating the same approach: re-read `prd.md`, the specs and the ledger, load
@@ -441,10 +463,13 @@ before editing it: a duplicate section is worse than a missing one.
 
 The trigger is decidable: if a spec sentence that exists today would be wrong
 after this change (command/flag/output contract, field format or boundary, error
-semantics, injection/install behavior), you owe the update. For an internal
-refactor, test fix or wording change, skip it and record "no spec sentence goes
-stale" in the session record. Updating specs for a typo fix is noise that makes
-the real spec changes harder to find.
+semantics, injection/install behavior), or the change revealed or introduced
+naming drift (one concept under two names, one word naming two entities across
+a boundary), you owe the update — a `{#term-<word>}` block is written as soon
+as the drift surfaces, not deferred to the user. For an internal refactor, test
+fix or wording change, skip it and record "no spec sentence goes stale" in the
+session record. Updating specs for a typo fix is noise that makes the real spec
+changes harder to find.
 
 Before the mechanical gate, handle each structured decision summary and the
 `Promote:` candidates recorded in `review.md` — `specrune-update-spec` carries
@@ -459,9 +484,11 @@ Then run the mechanical gate:
 node <skills>/specrune-update-spec/scripts/spec-check.mjs
 ```
 
-`<skills>` is the directory the skills were installed in: `.agents/skills` for a
-project install, `~/.agents/skills` for a global one. If neither has the file,
-say so — do not skip the gate silently.
+`<skills>` is the directory the skills were installed in: `.agents/skills` in
+the project, or the host's global skill root (`~/.agents/skills` for Codex,
+`~/.pi/agent/skills` for Pi, `~/.config/opencode/skills` for OpenCode,
+`~/.claude/skills` for Claude Code, `<DSH_HOME>/skills` for DSH). If none has
+the file, say so — do not skip the gate silently.
 
 It proves references point at things that exist. It does not judge whether they
 are right — that is `specrune-spec-health`, on demand, never a gate.

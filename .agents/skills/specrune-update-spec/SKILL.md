@@ -85,7 +85,13 @@ invisible infra constraint. Shape:
      `req:` pointer, do not duplicate; same subject, different rules —
      **conflict**, pick the authority, turn the loser into a `req:` pointer or
      mark it deprecated, write the supersedes line; same word, different
-     subject — not a conflict, proceed.
+     subject — not a conflict, proceed; same concept under two names or one word
+     on both sides of a seam — **naming drift**, write a `{#term-<word>}` block
+     in the owning file now (the agent records it when it surfaces, never waiting
+     for the user; shape and the `Avoid` line in
+     [references/code-spec-shape.md](references/code-spec-shape.md#naming-a-concept)).
+     `node <skills>/specrune-update-spec/scripts/spec-check.mjs --terms` lists the
+     recorded terms so a concept does not get a second name.
    - This is targeted, not an audit. For "is the spec still coherent overall",
      run `specrune-spec-health` first.
    - Pure recall stops once the sources answer; the two-sources table, command

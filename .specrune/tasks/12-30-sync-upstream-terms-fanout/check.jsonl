@@ -1,0 +1,5 @@
+{"file": ".specrune/spec/write-time-conflict.md", "reason": "核对术语块与命名漂移触发与技能一致"}
+{"file": ".specrune/spec/task-model.md", "reason": "核对 fan-out 契约与 workflow/review 技能一致"}
+{"file": ".specrune/spec/consistency.md", "reason": "核对门禁清单、命令面与体积上限符合实测"}
+{"file": ".specrune/spec/scope.md", "reason": "核对分发与全局目录描述正确"}
+{"file": ".specrune/spec/guides/quality-guidelines.md", "reason": "核对新增指南节与既有写作纪律不冲突"}

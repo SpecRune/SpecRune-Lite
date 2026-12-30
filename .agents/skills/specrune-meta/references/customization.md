@@ -15,9 +15,10 @@ Match the request to the file, then read it: local content is authoritative.
 
 ## Upgrading
 
-Skills are installed files, not a fork. A local edit to
-`~/.agents/skills/specrune-*` is overwritten the next time the skill is
-reinstalled, and there is no merge and no warning. So:
+Skills are installed files, not a fork. A local edit to an installed
+`specrune-*` skill directory (project `.agents/skills/` or the host's global
+skill root) is overwritten the next time the skill is reinstalled, and there is
+no merge and no warning. So:
 
 - a **project rule** → `.specrune/spec/`, where it travels with the repository;
 - a **team-wide deviation** → your own skill that says so, or a fork of this one
