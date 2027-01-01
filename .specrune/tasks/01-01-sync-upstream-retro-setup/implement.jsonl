@@ -1,0 +1,4 @@
+{"file": ".specrune/spec/consistency.md", "reason": "门禁清单、旧名/旧命令负向规则与体积上限需同步"}
+{"file": ".specrune/spec/architecture.md", "reason": "确认数据层文件契约：setup 落盘只写 .developer 与 config.yaml"}
+{"file": ".specrune/spec/scope.md", "reason": "技能清单更名 break-loop → retro，确认不做事项边界"}
+{"file": ".specrune/spec/task-model.md", "reason": "autonomous-after-start 块引用更名后的 retro 技能"}

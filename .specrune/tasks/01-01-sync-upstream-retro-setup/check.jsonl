@@ -1,0 +1,4 @@
+{"file": ".specrune/spec/consistency.md", "reason": "核对门禁清单、规则项数与体积上限符合实测"}
+{"file": ".specrune/spec/scope.md", "reason": "核对技能清单与 Out of Scope 描述正确"}
+{"file": ".specrune/spec/task-model.md", "reason": "核对 retro 引用与自动闭环契约一致"}
+{"file": ".specrune/spec/architecture.md", "reason": "核对 setup 落盘描述不违反数据契约"}

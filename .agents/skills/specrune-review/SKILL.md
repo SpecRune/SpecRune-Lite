@@ -237,7 +237,7 @@ tie-break or a red rerun.
 
 Default: **3 review rounds** — a strategy checkpoint: never ask the user; the
 loop runs to green. Still red in round 3 → change the approach, not handoff:
-re-read `prd.md`, the specs and the ledger, load `specrune-break-loop`, then
+re-read `prd.md`, the specs and the ledger, load `specrune-retro`, then
 continue with fresh rounds. Only a hard deadlock (contradictory criteria,
 missing credential/permission) stops the run — record it in `review.md` and the
 session record. Inline mode has weaker freshness: record

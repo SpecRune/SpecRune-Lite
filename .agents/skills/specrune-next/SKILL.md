@@ -1,6 +1,6 @@
 ---
 name: specrune-next
-description: Bootstrap or resume a SpecRune session — find the bound task, read where it stands, and route to the right workflow step. Run it at the start of any non-trivial change in a repository that has `.specrune/`, on /specrune-next or /specrune-start, or when asked what next. 开始会话/继续/接着干. New needs → specrune-brainstorm.
+description: Bootstrap or resume a SpecRune session — find the bound task, read where it stands, and route to the right workflow step. Run it at the start of any non-trivial change in a repository that has `.specrune/`, or when asked what next. 开始会话/继续/接着干. New needs → specrune-brainstorm.
 ---
 # Next Step
 
@@ -14,7 +14,7 @@ the user asked for SpecRune explicitly.
 
 No CLI is involved. Everything below is reading files that already exist, plus
 an eventual pointer write at the end. This skill is the **single definition of
-the routing table** — `/specrune-start` and `/specrune-next` both point here.
+the routing table** — hosts load this skill directly instead of repeating it.
 
 Re-run this skill after a context compaction, after a phase transition, or
 whenever the conversation and `.specrune/` seem to disagree. It is cheap and

@@ -21,9 +21,9 @@ Run from the repository root.
 | State | Action |
 |---|---|
 | `.specrune-disabled` exists | Tell the user the project is disabled. Leave the marker; delete it only when the user explicitly asks to enable the project, then continue below. |
-| `.specrune/` is missing | Confirm initialization with the user, collect the developer name (suggest `git config user.name`), then run **Initialize**, then **Spec workflow**. |
-| `.specrune/` holds a CLI-era data layer | Run **Legacy refresh**, then **Spec workflow**. |
-| `.specrune/` exists | Skip Initialize; run **Spec workflow**. |
+| `.specrune/` is missing | Run **Interactive setup**, then **Initialize**, then **Spec workflow**. |
+| `.specrune/` holds a CLI-era data layer | Run **Interactive setup**, then **Legacy refresh**, then **Spec workflow**. |
+| `.specrune/` exists | Skip **Initialize**; run **Interactive setup** for missing facts, then **Spec workflow**. |
 
 If both exist, the marker wins: report it and stop unless the user explicitly
 asks to enable the project.
@@ -41,6 +41,31 @@ the install:
 - Uncommented `config.yaml` keys from that era: `session_commit_message`,
   `max_journal_lines`, `session_auto_commit`, `context_injection`,
   `prompt_injection`, `hooks`, `dispatch`.
+
+## Interactive setup
+
+Setup is an interview: inspect first, ask only what the repo cannot answer, stop
+when facts are known. Ask one question per message with your
+recommendation/source (default); persist answers once writable. Re-runs skip
+stored answers, fill only missing or empty fields, never overwrite; an
+interrupted run resumes at the first missing fact. Ask the developer name even if
+derivable.
+
+Inspect `.specrune/.developer`, `config.yaml` (`packages:`, `default_package:`),
+`git config user.name`, and monorepo clues (workspaces, `services/`, `apps/`).
+
+1. **Developer name** — if `.specrune/.developer` is missing or empty, ask
+   suggesting `git config user.name`; keep a stored value unless asked to change
+   it. An empty file is deleted before writing the one-line answer.
+2. **Packages** — only when `.specrune/spec/` is missing: confirm the
+   disk-derived monorepo packages. A monorepo writes `packages:` and
+   `default_package:` into `.specrune/config.yaml` by uncommenting the template
+   keys; a single repo leaves them commented out.
+
+These two facts are the only ones asked. Both live in plain files: `.developer`
+is one line, and `config.yaml` is edited in place — uncomment the template keys
+and keep the comments and every other value. On a fresh project collect the
+answers first; **Initialize** writes them.
 
 ## Legacy refresh
 
@@ -98,8 +123,8 @@ Then:
 3. Say what changed shape: step titles and numbers follow the current template
    (`1.3` curates manifests instead of configuring context, `3.4` records and
    archives instead of printing a reminder), and the `specrune-*` slash commands
-   that called the CLI are gone — `specrune-next` is reached by asking, or by its
-   own description.
+   that called the CLI are gone — `specrune-next` is reached through the host's
+   native skill entry, by asking, or by its own description.
 4. Leave `.specrune/spec/`, `tasks/` and `sessions/` untouched. They are project
    data. Old session records keep their old frontmatter as history: an empty
    `platform:` or a missing field is a record of the era, not a defect to
@@ -137,12 +162,12 @@ retype templates.
 | Target | Source | Notes |
 |---|---|---|
 | `.specrune/workflow.md` | `assets/workflow.md` | The project's workflow. Write it as-is first; the team edits it later. |
-| `.specrune/config.yaml` | `assets/config.yaml` | All keys optional and commented out. |
-| `.specrune/.developer` | — | One line: the developer's name. |
+| `.specrune/config.yaml` | `assets/config.yaml` | All keys optional and commented out; fill `packages:` / `default_package:` when Interactive setup confirmed a monorepo. |
+| `.specrune/.developer` | — | One line: the developer's name from Interactive setup. |
 | `.specrune/.gitignore` | `assets/gitignore` | Machine-local state. **Add these patterns to the repository's own `.gitignore` too** if `.specrune/` is tracked — a nested `.gitignore` is not respected by every tool. |
 | `.specrune/spec/<layer>/` | `assets/spec/layer-index.md` | One `index.md` per layer, named after the split the repository already has (see below). Copy the same skeleton into each. |
 | `.specrune/sessions/` | — | Empty; create on first record. |
-| `AGENTS.md` | `assets/agents-snippet.md` | Append the block if `AGENTS.md` exists; create the file if not. It is the reminder that makes agents reach for `specrune-next` without being told. If the user does not want their `AGENTS.md` touched, skip it and say what they lose: the workflow then starts only when someone types `/specrune-next` or asks what is next. |
+| `AGENTS.md` | `assets/agents-snippet.md` | Append the block if `AGENTS.md` exists; create the file if not. It is the reminder that makes agents reach for `specrune-next` without being told. If the user does not want their `AGENTS.md` touched, skip it and say what they lose: the workflow then starts only when someone asks what is next or invokes `specrune-next` through the host's native skill entry. |
 
 No `.gitkeep`, no version file, no template-hash manifest — nothing here is
 managed by an updater, so nothing needs to track what it wrote.
@@ -217,6 +242,8 @@ block is what makes an agent reach for `specrune-next` on its own, and that
   or archived — leave it alone; do not hand-create a replacement.
 - Read every existing spec file before editing it. Add or correct only missing
   and stale content; never replace a user-written spec wholesale.
+- Read stored facts (`.developer`, `packages:`) first; a second run asks only
+  what is missing.
 - Preserve the user's `.specrune/config.yaml` and `workflow.md`; do not rewrite
   them to match the templates on a refresh. The one exception is **Legacy
   refresh**: a `workflow.md` that still calls the removed CLI is the old install,
@@ -239,4 +266,5 @@ block is what makes an agent reach for `specrune-next` on its own, and that
 
 - `.specrune/spec/` describes the project as it exists now.
 - Every `index.md` matches the final file set, and `spec-check.mjs` is clean.
+- Developer name and package layout are recorded in `.developer` and `config.yaml`.
 - Non-applicable template sections are removed, not left as "To fill".

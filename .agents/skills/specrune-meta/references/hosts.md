@@ -2,8 +2,8 @@
 
 Skills are the entire integration. A host needs two things: the skill files,
 and a way for the agent to read them (its own skill tool, or plain file reads).
-There are no plugins, no hooks, no daemons, and nothing writes to a host's
-configuration behind your back.
+There are no plugins, no hooks, no daemons, no host command files, and nothing
+writes to a host's configuration behind your back.
 
 ## Where the skills go
 
@@ -56,8 +56,9 @@ differently:
   happen: discovery is a maybe, a line the host reads every session is not.
 
 The block is worth having and cheap, but it is not load-bearing: without it the
-workflow still runs whenever someone types `/specrune-next` or asks what is next,
-and it degrades to "the agent may not think of it" rather than "the agent cannot".
+workflow still runs whenever someone asks what is next or invokes `specrune-next`
+through the host's native skill entry, and it degrades to "the agent may not
+think of it" rather than "the agent cannot".
 It is also weaker than the old per-turn injection in one real way — a long
 compacted session can forget it — and the recovery is the same sentence: run
 `specrune-next` again.

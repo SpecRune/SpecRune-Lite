@@ -77,7 +77,7 @@ SpecRune 是一份**可复制的 skill 发行物**：12 个 markdown skill、两
 
 1. **12 个 skill**（`.agents/skills/specrune-*/`）：`next`、`brainstorm`、`research`、
    `before-dev`、`review`、`finish-work`、`update-spec`、`setup`、`spec-health`、`board`、
-   `break-loop`、`meta`。
+   `retro`、`meta`。
    每个是 `SKILL.md` + 可选一层 `references/`。
 2. **`spec-check.mjs`**：规格引用闸门，只读，五个 error 类、两个 warning 类、一个 example 类
    （req:consistency#finding-severity）。
@@ -85,6 +85,8 @@ SpecRune 是一份**可复制的 skill 发行物**：12 个 markdown skill、两
 4. **`specrune-setup/assets/`**：`workflow.md`、`config.yaml`、`gitignore`、
    `agents-snippet.md`、`spec/layer-index.md`——`specrune-setup` 负责复制它。层骨架与层名
    无关：层名由 setup 从项目自身的目录推出，模板只给块形状（req:index#index-rules）。
+   setup 的交互式补全只落两个文件：`.developer` 一行与 `config.yaml` 里取消注释的 `packages:`
+   ——没有写入器，也没有 `--type` 或 `external_tracker:`。
 5. **`scripts/check-repo.mjs`**：本仓库门禁，清单见 req:consistency#skill-format-gate。
    它是本仓库的 CI 策略，不是产品的一部分。
 6. **本仓库自己的 `.specrune/spec/`**：这份规格树自身。

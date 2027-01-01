@@ -69,9 +69,14 @@ const problems = [];
 // per-file ceiling), the skills and spec totals grew from the term-block and
 // fan-out contracts. Re-measured: skills 162807 B, spec 138920 B; per-file
 // ceilings unchanged.
+//
+// Raised again on 2027-01-01 for the upstream retro-rename + setup-interview
+// sync: the setup skill gained the Interactive setup section, the spec gained
+// the retired-name gate item and the re-measured totals. Re-measured: skills
+// 164242 B, spec 139738 B; per-file ceilings unchanged.
 const AGENT_TEXT_CLASSES = {
-  skills: { dirs: [SKILLS_DIR], perFile: 24576, total: 163840 },
-  spec: { dirs: [path.join(ROOT, '.specrune', 'spec')], perFile: 20480, total: 139264 },
+  skills: { dirs: [SKILLS_DIR], perFile: 24576, total: 167936 },
+  spec: { dirs: [path.join(ROOT, '.specrune', 'spec')], perFile: 20480, total: 143360 },
   root: { dirs: [path.join(ROOT, 'AGENTS.md')], perFile: 4096, total: 4096 },
 };
 
@@ -408,6 +413,10 @@ function selfTest() {
   wants('契约 token/缺文件', contractTokenProblems([{ rel: 'a.md', text: 'T1 T2' }], groups), '缺少文件 b.md');
   quiet('契约 token/齐全', contractTokenProblems([{ rel: 'a.md', text: 'T1 T2' }, { rel: 'b.md', text: 'T1 T2' }], groups));
 
+  wants('旧名/技能更名', retiredNameProblems('load `specrune-break-loop` next.\n'), '旧技能名');
+  wants('旧名/斜杠命令', retiredNameProblems('on /specrune-next or /specrune-start\n'), '已删除的宿主命令入口');
+  quiet('旧名/路径片段与 retro 不算', retiredNameProblems('`node <skills>/specrune-update-spec/scripts/spec-check.mjs`, load `specrune-retro`\n'));
+
   return failures;
 }
 
@@ -648,6 +657,11 @@ const CONTRACT_TOKEN_GROUPS = [
       '.specrune/spec/write-time-conflict.md',
     ],
   },
+  {
+    name: '交互式 setup',
+    tokens: ['Interactive setup'],
+    files: ['.agents/skills/specrune-setup/SKILL.md'],
+  },
 ];
 
 function contractTokenProblems(docs, groups) {
@@ -679,6 +693,43 @@ function checkContractTokens() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Retired names — a rename or a removed host entry coming back in prose
+// ---------------------------------------------------------------------------
+//
+// `specrune-break-loop` became `specrune-retro`, and the host slash commands
+// (`/specrune-next`, `/specrune-start`, `/specrune-finish-work`) were dropped:
+// skills are the only entry. A rewrite that copies an old sentence sends the
+// downstream agent looking for a skill or command that does not exist.
+
+const RETIRED_NAME_PATTERNS = [
+  { pattern: /specrune-break-loop/g, what: '旧技能名（现为 specrune-retro）' },
+  { pattern: /\/specrune-(?:next|start|finish-work)\b/g, what: '已删除的宿主命令入口' },
+];
+
+function retiredNameProblems(text) {
+  const out = [];
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    for (const { pattern, what } of RETIRED_NAME_PATTERNS) {
+      for (const match of lines[i].matchAll(pattern)) {
+        out.push(`(第 ${i + 1} 行) ${what} → "${match[0]}"`);
+      }
+    }
+  }
+  return out;
+}
+
+function checkRetiredNames() {
+  const docs = classDocs([SKILLS_DIR, path.join(ROOT, '.specrune', 'spec')]);
+  for (const file of [path.join(ROOT, '.specrune', 'workflow.md'), path.join(ROOT, 'README.md')]) {
+    if (fs.existsSync(file)) docs.push({ rel: rel(file), text: fs.readFileSync(file, 'utf8') });
+  }
+  for (const doc of docs) {
+    for (const p of retiredNameProblems(doc.text)) problems.push(`${doc.rel}: ${p}`);
+  }
+}
+
 function runSpecCheck() {
   const result = spawnSync(process.execPath, [SPEC_CHECK, '--repo', ROOT, '--quiet'], { encoding: 'utf8' });
   const output = (result.stdout || '').trim();
@@ -707,6 +758,7 @@ checkCliSurface();
 checkWorkflowTemplates();
 checkStaleStops();
 checkContractTokens();
+checkRetiredNames();
 checkTextBudgets();
 checkPlaceholders();
 checkAbsenceReports();
