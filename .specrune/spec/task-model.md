@@ -99,7 +99,7 @@ tasks/11-18-migrate-index
 
 **review 不停，3 轮换思路**：blocker/major 只能修到被下一轮 fresh check 标 `verified`，不得
 rejected/deferred；minor/nit 可带理由 deferred。第 3 轮仍 red 是策略检查点（重读需求/规范/账本，
-加载 `specrune-break-loop`，换方案或回滚自己改坏的形状、补 manifest），然后继续 fresh 轮，不得把
+加载 `specrune-retro`，换方案或回滚自己改坏的形状、补 manifest），然后继续 fresh 轮，不得把
 账本交给用户。只有硬死锁（互斥验收标准、缺凭据/权限）才结束运行：证据写入 `review.md` 与会话
 记录并报告；不得改验收标准强行变绿。
 

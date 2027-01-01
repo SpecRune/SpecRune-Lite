@@ -39,7 +39,7 @@ Agent 通过 `specrune-*` skill 按需加载执行。
 | 任务管理 | `task.json` 描述阶段与归属，复杂工作可拆分子任务 |
 | 子代理协作 | 调研、实现、检查各司其职，只拿到与当前工作相关的上下文 |
 | 规格闸门 | `spec-check.mjs` 只读检查引用、锚点与文件收录 |
-| 技能与命令 | 直接说需求或用 `/specrune-*` 命令唤起完整工作流程 |
+| 技能 | 直接说需求，或通过宿主原生技能入口唤起完整工作流程 |
 | 记忆与检索 | `.specrune/sessions/` 是仓库内 markdown，任何宿主直接 grep；OpenCode 还可用 `mem.mjs` 只读检索原生会话库；经验通过 `specrune-update-spec` 沉淀回规范 |
 | 纯文件 | markdown + 两个零依赖 Node 脚本，没有 CLI、守护进程、插件和 npm 包 |
 
@@ -111,7 +111,7 @@ flowchart TD
 | 继续推进当前任务 | `specrune-before-dev` → 实现 → `specrune-review` → `specrune-finish-work` |
 | 初始化 SpecRune / 刷新项目 spec | `specrune-setup`（仅用户显式发起） |
 | 检查规范 / 把这条记进 spec | `specrune-spec-health` / `specrune-update-spec` |
-| 打开看板 / 复盘这个问题 | `specrune-board` / `specrune-break-loop` |
+| 打开看板 / 复盘这个问题 | `specrune-board` / `specrune-retro` |
 | 修改这套机制 | `specrune-meta` |
 
 ### 12 个 skill
@@ -128,7 +128,7 @@ flowchart TD
 | `specrune-setup` | 初始化项目 / 刷新项目 spec（仅显式发起） |
 | `specrune-spec-health` | 规范体检：矛盾、过期断言、缺失页面 |
 | `specrune-board` | 离线看板，`file://` 打开，只读 |
-| `specrune-break-loop` | 修过的 bug 为何复发，防同类再来 |
+| `specrune-retro` | 修过的 bug 为何复发，防同类再来 |
 | `specrune-meta` | 这套东西的组成、修改、升级 |
 
 ## 3. 可定制功能

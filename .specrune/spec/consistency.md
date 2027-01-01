@@ -170,7 +170,7 @@ token 过滤宁漏报不误报：含空格 / 通配 / `..` / `|` / 引号 / 括�
 ### 技能格式门禁 {#skill-format-gate}
 
 规格引用只是半个门禁。另一半在 `scripts/check-repo.mjs`（`task check`，本仓库的 CI 入口）。
-它检查 12 个 skill 自身的形状，十四项：
+它检查 12 个 skill 自身的形状，十五项：
 
 1. 每个 `specrune-*` 目录都有 `SKILL.md`，frontmatter 的 `name` 等于目录名。
 2. `description` 非空且不超过 1024 字节——超了模型侧的注册会截断，截断后的描述可能不再说明
@@ -201,25 +201,29 @@ token 过滤宁漏报不误报：含空格 / 通配 / `..` / `|` / 引号 / 括�
       `Mode: fan-out`、`LensCandidate`；
     - 术语块与命名漂移：两份 workflow、`before-dev`、`review`、`update-spec` 必含 `{#term-<word>}`；
     - 词表查询：`before-dev`、`update-spec`、`code-spec-shape.md`、`write-time-conflict.md` 必含
-      `spec-check.mjs --terms`。
+      `spec-check.mjs --terms`；
+    - 交互式 setup：`specrune-setup/SKILL.md` 必含 `Interactive setup`。
+15. 旧名回流：技能、两份 workflow、规格树与 `README.md` 不得再出现更名前的 `break-loop` 技能名与
+    已删除的 `/specrune-*` 斜杠命令（next / start / finish-work）——技能现为 `specrune-retro`，
+    宿主命令入口已删除，抄回旧句会让下游去找不存在的技能或命令。
 
 第四项看着像洁癖，实际是最容易退化的地方——重写 skill 时复制旧句子，会带进一条"照抄就失败"
-的命令，而读者（Agent）会真的去执行它。
+的命令，而读者（Agent）会真的去执行它。第十五项同理，靶子换成更名与命令入口移除后的旧名。
 
 第五项换了个靶子：不是"别写坏句子"，而是"别把旧时代的模板再发出去"。模板是外部项目拿到的
 唯一副本（req:architecture#data-contract），它一旦带上 CLI 命令，那个项目的 Agent 就会先判定
 要装二进制、再判定工作流不可用，而本仓自己的检查当时看不到——旧门禁只扫 `.agents/skills`，
 `workflow.md` 不在扫程里（req:data/disk-format#workflow-shape）。
 
-**6–14 为什么不进 `spec-check.mjs`。** 那个脚本随技能下发，下游项目拿到的是同一份；而在下游项目里
+**6–15 为什么不进 `spec-check.mjs`。** 那个脚本随技能下发，下游项目拿到的是同一份；而在下游项目里
 `specrune-*` skill 是整份替换的副本，重装即覆盖（req:architecture#distribution）。在副本上查它的
 文本，等于给一份会被覆盖的文件立规矩。所以文本形状只属于本仓库门禁这一层
 （req:architecture#layers），产品脚本继续只负责引用能不能解析。
 
-**体积上限只许下调。** 当前上限：skills 163840 B（单文件 24576 B）、spec 139264 B（单文件
-20480 B）、`AGENTS.md` 4096 B，都是实测值向上取整到 4 KiB。2026-12-30 同步上游术语块与 fan-out
-契约时重定过一次（实测 skills 162807 B / spec 138920 B，单文件上限未变），上调理由写在
-`check-repo.mjs` 的注释里。基线的单位是**一次集中改动**，不是一次提交：
+**体积上限只许下调。** 当前上限：skills 167936 B（单文件 24576 B）、spec 143360 B（单文件
+20480 B）、`AGENTS.md` 4096 B，都是实测值向上取整到 4 KiB。2027-01-01 同步上游 retro 更名与
+交互式 setup 时重定过一次（实测 skills 164242 B / spec 139738 B，单文件上限未变），
+上调理由写在 `check-repo.mjs` 的注释里。基线的单位是**一次集中改动**，不是一次提交：
 按提交定会得到一个下一刀切不进去的上限——本仓实测连续两次撞在这上面。取整粒度是 4 KiB 而不是
 1 KiB：最大文件是 workflow 模板（约 22 KB），1 KiB 粒度只剩约 200 B 余量，等于用一条刚好的上限
 把后续改动全部判死刑。
